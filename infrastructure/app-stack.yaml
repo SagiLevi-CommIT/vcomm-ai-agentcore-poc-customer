@@ -315,7 +315,6 @@ Resources:
                   - !Sub '${CustomDatasourcesBucket.Arn}/*'
                   - !Sub 'arn:aws:s3:::vcomm-input/*'
                   - !Sub 'arn:aws:s3:::vcomm-output/*'
-                  - !Sub 'arn:aws:s3:::di.research/*'
               - Effect: Allow
                 Action:
                   - s3:ListBucket
@@ -323,7 +322,6 @@ Resources:
                   - !GetAtt CustomDatasourcesBucket.Arn
                   - !Sub 'arn:aws:s3:::vcomm-input'
                   - !Sub 'arn:aws:s3:::vcomm-output'
-                  - !Sub 'arn:aws:s3:::di.research'
         - PolicyName: ECRAccess
           PolicyDocument:
             Version: '2012-10-17'
@@ -345,6 +343,16 @@ Resources:
                   - bedrock:Retrieve
                   - bedrock:GetKnowledgeBase
                 Resource: '*'
+        - PolicyName: SecretsManagerAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                  - secretsmanager:DescribeSecret
+                Resource:
+                  - !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:vcomm/*'
         - PolicyName: CrossAccountDynamoDBAccess
           PolicyDocument:
             Version: '2012-10-17'
@@ -432,7 +440,7 @@ Resources:
         - Type: forward
           TargetGroupArn: !Ref FrontendTargetGroup
 
-  # Path-based routing: /chat and /health -> FastAPI API container
+  # Path-based routing: /chat, /health, /sessions/* -> FastAPI API container
   ALBListenerRuleAPI:
     Type: AWS::ElasticLoadBalancingV2::ListenerRule
     Properties:
@@ -443,6 +451,7 @@ Resources:
           Values:
             - /chat
             - /health
+            - /sessions/*
       Actions:
         - Type: forward
           TargetGroupArn: !Ref APITargetGroup
