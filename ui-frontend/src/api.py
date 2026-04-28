@@ -91,7 +91,8 @@ async def chat(
 ):
     """Send a message to the AgentCore Runtime and return the response."""
     tenant_id = x_tenant_id or body.tenant_id or DEFAULT_TENANT
-    session_id = body.session_id or f"session-{uuid.uuid4().hex}"
+    raw_session = body.session_id or ""
+    session_id = raw_session if len(raw_session) >= 33 else f"session-{uuid.uuid4().hex}"
 
     logger.info(
         "POST /chat  tenant=%s  session=%s  message=%s",
