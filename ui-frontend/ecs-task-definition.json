@@ -1,7 +1,7 @@
 {
   "family": "vcomm-poc-frontend",
-  "taskRoleArn": "arn:aws:iam::095128162384:role/vcomm-poc-ecs-task-role",
-  "executionRoleArn": "arn:aws:iam::095128162384:role/vcomm-poc-ecs-execution-role",
+  "taskRoleArn": "arn:aws:iam::610019588209:role/vcomm-poc-ecs-task-role",
+  "executionRoleArn": "arn:aws:iam::610019588209:role/vcomm-poc-ecs-execution-role",
   "networkMode": "awsvpc",
   "requiresCompatibilities": ["FARGATE"],
   "cpu": "1024",
@@ -9,7 +9,7 @@
   "containerDefinitions": [
     {
       "name": "vcomm-frontend",
-      "image": "095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:ui-v2-20260325-005848",
+      "image": "610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:PLACEHOLDER",
       "essential": true,
       "portMappings": [
         {
@@ -32,7 +32,7 @@
         },
         {
           "name": "AGENTCORE_RUNTIME_ARN",
-          "value": "arn:aws:bedrock-agentcore:us-east-1:095128162384:runtime/VcommPocBackendRuntime-MT7IeO8GKG"
+          "value": ""
         },
         {
           "name": "AWS_DEFAULT_REGION",
@@ -57,7 +57,7 @@
     },
     {
       "name": "vcomm-api",
-      "image": "095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:ui-v2-20260325-005848",
+      "image": "610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:PLACEHOLDER",
       "essential": true,
       "command": ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8080"],
       "portMappings": [
@@ -69,7 +69,7 @@
       "environment": [
         {
           "name": "AGENTCORE_RUNTIME_ARN",
-          "value": "arn:aws:bedrock-agentcore:us-east-1:095128162384:runtime/VcommPocBackendRuntime-MT7IeO8GKG"
+          "value": ""
         },
         {
           "name": "AWS_DEFAULT_REGION",

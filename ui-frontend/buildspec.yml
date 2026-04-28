@@ -8,38 +8,40 @@ phases:
       - COMMIT_HASH=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
       - BUILD_TIMESTAMP=$(date +%Y%m%d-%H%M%S)
       - IMAGE_TAG="${COMMIT_HASH}-${BUILD_TIMESTAMP}"
-      - echo "Building image with version tag:" $IMAGE_TAG
+      - echo "Building image with tag:" $IMAGE_TAG
+
   build:
     commands:
       - echo Build started on `date`
       - cd ui-frontend
       - docker build -t $ECR_REPOSITORY_URI:$IMAGE_TAG .
+
   post_build:
     commands:
-      - echo Pushing Docker images to ECR...
+      - echo Pushing Docker image to ECR...
       - docker push $ECR_REPOSITORY_URI:$IMAGE_TAG
-      - echo "✅ Versioned image:" $ECR_REPOSITORY_URI:$IMAGE_TAG
+      - echo "Image pushed:" $ECR_REPOSITORY_URI:$IMAGE_TAG
+      - TASK_FAMILY="vcomm-poc-frontend"
       - |
-        if aws ecs describe-services --cluster $ECS_CLUSTER_NAME --services $ECS_SERVICE_NAME --region $AWS_DEFAULT_REGION 2>/dev/null | grep -q "ACTIVE"; then
-          echo "Updating ECS task definition with versioned image..."
-          
-          # Get current task definition
-          TASK_FAMILY="${ECS_SERVICE_NAME%-service}"
+        SERVICE_STATUS=$(aws ecs describe-services --cluster $ECS_CLUSTER_NAME --services $ECS_SERVICE_NAME --region $AWS_DEFAULT_REGION --query 'services[0].status' --output text 2>/dev/null || echo "MISSING")
+        if [ "$SERVICE_STATUS" = "ACTIVE" ]; then
+          echo "Updating existing ECS service..."
           TASK_DEF=$(aws ecs describe-task-definition --task-definition $TASK_FAMILY --region $AWS_DEFAULT_REGION)
-          
-          # Create new task definition with versioned image
           NEW_TASK_DEF=$(echo $TASK_DEF | jq --arg IMAGE "$ECR_REPOSITORY_URI:$IMAGE_TAG" \
-            '.taskDefinition | .containerDefinitions[0].image = $IMAGE | del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)')
-          
-          # Register new task definition
+            '.taskDefinition | .containerDefinitions[].image = $IMAGE | del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)')
           NEW_REVISION=$(aws ecs register-task-definition --region $AWS_DEFAULT_REGION --cli-input-json "$NEW_TASK_DEF" --query 'taskDefinition.revision' --output text)
-          echo "Registered new task definition revision: $NEW_REVISION with image version $IMAGE_TAG"
-          
-          # Update service with new task definition
+          echo "Registered task definition revision:" $NEW_REVISION
           aws ecs update-service --cluster $ECS_CLUSTER_NAME --service $ECS_SERVICE_NAME --task-definition ${TASK_FAMILY}:${NEW_REVISION} --region $AWS_DEFAULT_REGION
-          echo "✅ ECS service updated with versioned image"
+          echo "ECS service updated with image:" $IMAGE_TAG
         else
-          echo "ECS service does not exist yet. Please create it manually or via CloudFormation."
+          echo "ECS service not found. Registering initial task definition..."
+          TASK_DEF_JSON=$(cat ecs-task-definition.json | jq --arg IMAGE "$ECR_REPOSITORY_URI:$IMAGE_TAG" \
+            '.containerDefinitions[].image = $IMAGE')
+          NEW_REVISION=$(aws ecs register-task-definition --region $AWS_DEFAULT_REGION --cli-input-json "$TASK_DEF_JSON" --query 'taskDefinition.revision' --output text)
+          echo "Registered initial task definition revision:" $NEW_REVISION
+          echo "NOTE: Create ECS service manually or via CloudFormation with task definition: ${TASK_FAMILY}:${NEW_REVISION}"
+          echo "IMAGE_TAG=$IMAGE_TAG" > /tmp/build_output.txt
+          echo "TASK_REVISION=$NEW_REVISION" >> /tmp/build_output.txt
         fi
       - echo Build completed on `date`
 
