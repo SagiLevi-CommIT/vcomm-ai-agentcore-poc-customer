@@ -4,9 +4,9 @@
 4. verify or Change the VPC CIDR to 10.145.16.0/20 and all the cidrs of the subnets accoring to it 
 5. You are working with codecommit repo, verify this and push the code to the repo
 6. Read the project-instructions and all readme and deployment files and create a todo workplan to deploy a full AI POC environmnet based on the frontend application and agentcore bedrock runtime backrnd application for vcomm customer. verify this after changes of the naming !
-7. Review and Deploy the VPC Stack
-8. Review and Deploy the app stack
-9. Verify the cicd stack to deploy the codebuild and run it 
+7. Review and Deploy the VPC Stack as in the Workpaln.MD file
+8. Review and Deploy the app stack as in the Workpaln.MD file
+9. Verify the cicd stack as in the Workpaln.MD file to deploy the codebuild and run it 
 start with frontend, review the code, fix it, push to repo build and deploy from codebuild project
 10. Run the codebuild of the frontend 
 11. Run the codebuild of the Agentcore backend and verify it was created and working  

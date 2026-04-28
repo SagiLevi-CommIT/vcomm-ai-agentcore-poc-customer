@@ -8,10 +8,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ /app/
 
 ENV PYTHONUNBUFFERED=1
-ENV CONFIG_SECRET_REGION=us-east-2
+ENV CONFIG_SECRET_REGION=us-east-1
 ENV ATHENA_DATABASE=vcomm_analytics
 ENV ATHENA_WORKGROUP=vcomm-analytics
-ENV ATHENA_REGION=us-east-2
+ENV ATHENA_REGION=us-east-1
 
 EXPOSE 8080
 

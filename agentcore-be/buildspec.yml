@@ -35,7 +35,7 @@ phases:
         
         if [ -z "$EXISTING_RUNTIME" ]; then
           echo "Creating new AgentCore Runtime: $RUNTIME_NAME_NO_HYPHENS with versioned image $IMAGE_TAG"
-          echo "Note: Using AGENTCORE_SUBNET_2 (use2-az2) as AgentCore supports use2-az1, use2-az2, use2-az3"
+          echo "Note: Using AGENTCORE_SUBNET_2 (use1-az2) as AgentCore supports use2-az1, use1-az2, use2-az3"
           aws bedrock-agentcore-control create-agent-runtime \
             --agent-runtime-name "$RUNTIME_NAME_NO_HYPHENS" \
             --agent-runtime-artifact "{\"containerConfiguration\":{\"containerUri\":\"$ECR_REPOSITORY_URI:$IMAGE_TAG\"}}" \
@@ -47,7 +47,7 @@ phases:
           echo "✅ AgentCore Runtime created with version: $IMAGE_TAG"
         else
           echo "Updating existing AgentCore Runtime ID: $EXISTING_RUNTIME with versioned image $IMAGE_TAG"
-          echo "Note: Using AGENTCORE_SUBNET_2 (use2-az2) as AgentCore supports use2-az1, use2-az2, use2-az3"
+          echo "Note: Using AGENTCORE_SUBNET_2 (use1-az2) as AgentCore supports use2-az1, use1-az2, use2-az3"
           RUNTIME_ARN=$(aws bedrock-agentcore-control list-agent-runtimes \
             --region $AWS_DEFAULT_REGION \
             --query "agentRuntimes[?agentRuntimeId=='$EXISTING_RUNTIME'].agentRuntimeArn" \
