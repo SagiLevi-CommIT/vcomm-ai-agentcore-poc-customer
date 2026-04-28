@@ -1,0 +1,80 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - COMMIT_HASH=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
+      - BUILD_TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+      - IMAGE_TAG="${COMMIT_HASH}-${BUILD_TIMESTAMP}"
+      - echo "Building ARM64 image with version tag:" $IMAGE_TAG
+      - echo "AgentCore Runtime Name:" $AGENTCORE_RUNTIME_NAME
+  build:
+    commands:
+      - echo Build started on `date`
+      - cd agentcore-be
+      - docker build --platform linux/arm64 -t $ECR_REPOSITORY_URI:$IMAGE_TAG .
+  post_build:
+    commands:
+      - echo Pushing Docker images to ECR...
+      - docker push $ECR_REPOSITORY_URI:$IMAGE_TAG
+      - echo "✅ Versioned image:" $ECR_REPOSITORY_URI:$IMAGE_TAG
+      - |
+        # Create or update AgentCore Runtime using bedrock-agentcore-control
+        # Note: Runtime name cannot contain hyphens, convert to camelCase
+        # Convert vcomm-poc-backend-runtime to VcommPocBackendRuntime
+        RUNTIME_NAME_NO_HYPHENS=$(echo "$AGENTCORE_RUNTIME_NAME" | sed 's/-/ /g' | awk '{for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) tolower(substr($i,2));}1' | sed 's/ //g')
+        echo "Checking for existing AgentCore Runtime: $RUNTIME_NAME_NO_HYPHENS"
+        
+        # Try to get existing runtime by listing and filtering
+        EXISTING_RUNTIME=$(aws bedrock-agentcore-control list-agent-runtimes \
+          --region $AWS_DEFAULT_REGION \
+          --query "agentRuntimes[?agentRuntimeName=='$RUNTIME_NAME_NO_HYPHENS'].agentRuntimeId" \
+          --output text 2>/dev/null || echo "")
+        
+        if [ -z "$EXISTING_RUNTIME" ]; then
+          echo "Creating new AgentCore Runtime: $RUNTIME_NAME_NO_HYPHENS with versioned image $IMAGE_TAG"
+          echo "Note: Using AGENTCORE_SUBNET_2 (use2-az2) as AgentCore supports use2-az1, use2-az2, use2-az3"
+          aws bedrock-agentcore-control create-agent-runtime \
+            --agent-runtime-name "$RUNTIME_NAME_NO_HYPHENS" \
+            --agent-runtime-artifact "{\"containerConfiguration\":{\"containerUri\":\"$ECR_REPOSITORY_URI:$IMAGE_TAG\"}}" \
+            --role-arn "$AGENTCORE_EXECUTION_ROLE_ARN" \
+            --network-configuration "{\"networkMode\":\"VPC\",\"networkModeConfig\":{\"securityGroups\":[\"$AGENTCORE_SECURITY_GROUP\"],\"subnets\":[\"$AGENTCORE_SUBNET_2\"]}}" \
+            --protocol-configuration "{\"serverProtocol\":\"HTTP\"}" \
+            --region $AWS_DEFAULT_REGION \
+            --output json || echo "Runtime creation failed - check logs for details"
+          echo "✅ AgentCore Runtime created with version: $IMAGE_TAG"
+        else
+          echo "Updating existing AgentCore Runtime ID: $EXISTING_RUNTIME with versioned image $IMAGE_TAG"
+          echo "Note: Using AGENTCORE_SUBNET_2 (use2-az2) as AgentCore supports use2-az1, use2-az2, use2-az3"
+          RUNTIME_ARN=$(aws bedrock-agentcore-control list-agent-runtimes \
+            --region $AWS_DEFAULT_REGION \
+            --query "agentRuntimes[?agentRuntimeId=='$EXISTING_RUNTIME'].agentRuntimeArn" \
+            --output text)
+          echo "Runtime ARN: $RUNTIME_ARN"
+          
+          # Update runtime with versioned image (requires role-arn and network-configuration)
+          aws bedrock-agentcore-control update-agent-runtime \
+            --agent-runtime-id "$EXISTING_RUNTIME" \
+            --agent-runtime-artifact "{\"containerConfiguration\":{\"containerUri\":\"$ECR_REPOSITORY_URI:$IMAGE_TAG\"}}" \
+            --role-arn "$AGENTCORE_EXECUTION_ROLE_ARN" \
+            --network-configuration "{\"networkMode\":\"VPC\",\"networkModeConfig\":{\"securityGroups\":[\"$AGENTCORE_SECURITY_GROUP\"],\"subnets\":[\"$AGENTCORE_SUBNET_2\"]}}" \
+            --region $AWS_DEFAULT_REGION \
+            --output json || echo "Runtime update failed - check logs for details"
+          
+          echo "✅ AgentCore Runtime updated with version: $IMAGE_TAG"
+          
+          # List runtime versions for verification
+          echo "Fetching AgentCore Runtime version history..."
+          aws bedrock-agentcore-control list-agent-runtime-versions \
+            --agent-runtime-id "$EXISTING_RUNTIME" \
+            --region $AWS_DEFAULT_REGION \
+            --query 'agentRuntimeVersions[*].{Version:agentRuntimeVersion,Status:agentRuntimeVersionStatus,Image:agentRuntimeArtifact.containerConfiguration.containerUri}' \
+            --output table || echo "Could not retrieve version history"
+        fi
+      - echo Build completed on `date`
+
+artifacts:
+  files:
+    - '**/*'

@@ -1,0 +1,337 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'CI/CD Infrastructure for Vcomm AI POC - CodeCommit and CodeBuild'
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: vcomm
+    Description: Name of the project
+    
+  Environment:
+    Type: String
+    Default: poc
+    AllowedValues: [poc, dev, staging, production]
+    Description: Environment name
+
+  AppStackName:
+    Type: String
+    Default: vcomm-poc-app
+    Description: Name of the App CloudFormation stack
+
+  VPCStackName:
+    Type: String
+    Default: vcomm-poc-vpc
+    Description: Name of the VPC CloudFormation stack
+
+  CodeRepositoryName:
+    Type: String
+    Default: vcomm-ai-agentcore-poc
+    Description: Name of the existing CodeCommit repository
+
+Resources:
+  # Note: Using existing CodeCommit repository 'vcomm-ai-agentcore-poc'
+  # No new repository created - references use existing repository name
+  
+  # S3 Bucket for CodeBuild Artifacts
+  CodeBuildArtifactsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${ProjectName}-${Environment}-codebuild-artifacts-${AWS::AccountId}'
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: DeleteOldArtifacts
+            Status: Enabled
+            ExpirationInDays: 30
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-${Environment}-codebuild-artifacts'
+        - Key: Environment
+          Value: !Ref Environment
+
+  # IAM Role for CodeBuild - Frontend
+  CodeBuildFrontendRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-${Environment}-codebuild-frontend-role'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: codebuild.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser
+      Policies:
+        - PolicyName: CodeBuildFrontendPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource:
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/${ProjectName}-frontend-build'
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/${ProjectName}-frontend-build:*'
+              - Effect: Allow
+                Action:
+                  - codecommit:GitPull
+                Resource: !Sub 'arn:aws:codecommit:${AWS::Region}:${AWS::AccountId}:${CodeRepositoryName}'
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:GetBucketAcl
+                  - s3:GetBucketLocation
+                Resource:
+                  - !GetAtt CodeBuildArtifactsBucket.Arn
+                  - !Sub '${CodeBuildArtifactsBucket.Arn}/*'
+              - Effect: Allow
+                Action:
+                  - ecs:UpdateService
+                  - ecs:DescribeServices
+                  - ecs:DescribeTasks
+                  - ecs:ListTasks
+                  - ecs:DescribeTaskDefinition
+                  - ecs:RegisterTaskDefinition
+                  - iam:PassRole
+                Resource: '*'
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-${Environment}-codebuild-frontend-role'
+        - Key: Environment
+          Value: !Ref Environment
+
+  # IAM Role for CodeBuild - Backend (AgentCore)
+  CodeBuildBackendRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-${Environment}-codebuild-backend-role'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: codebuild.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser
+      Policies:
+        - PolicyName: CodeBuildBackendPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource:
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/${ProjectName}-backend-build'
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/${ProjectName}-backend-build:*'
+              - Effect: Allow
+                Action:
+                  - codecommit:GitPull
+                Resource: !Sub 'arn:aws:codecommit:${AWS::Region}:${AWS::AccountId}:${CodeRepositoryName}'
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:GetBucketAcl
+                  - s3:GetBucketLocation
+                Resource:
+                  - !GetAtt CodeBuildArtifactsBucket.Arn
+                  - !Sub '${CodeBuildArtifactsBucket.Arn}/*'
+              - Effect: Allow
+                Action:
+                  - bedrock-agentcore:CreateAgentRuntime
+                  - bedrock-agentcore:CreateAgentRuntimeEndpoint
+                  - bedrock-agentcore:CreateWorkloadIdentity
+                  - bedrock-agentcore:UpdateAgentRuntime
+                  - bedrock-agentcore:GetAgentRuntime
+                  - bedrock-agentcore:ListAgentRuntimes
+                  - bedrock-agentcore:ListAgentRuntimeVersions
+                  - bedrock-agentcore:*
+                  - iam:PassRole
+                Resource: '*'
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-${Environment}-codebuild-backend-role'
+        - Key: Environment
+          Value: !Ref Environment
+
+  # CodeBuild Project - Frontend
+  FrontendBuildProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: !Sub '${ProjectName}-frontend-build'
+      Description: Build and deploy frontend Streamlit application to ECS
+      ServiceRole: !GetAtt CodeBuildFrontendRole.Arn
+      Artifacts:
+        Type: S3
+        Location: !Ref CodeBuildArtifactsBucket
+        Path: frontend/
+        NamespaceType: BUILD_ID
+        Packaging: ZIP
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/standard:7.0
+        PrivilegedMode: true
+        EnvironmentVariables:
+          - Name: AWS_DEFAULT_REGION
+            Value: !Ref AWS::Region
+          - Name: AWS_ACCOUNT_ID
+            Value: !Ref AWS::AccountId
+          - Name: ECR_REPOSITORY_URI
+            Value:
+              Fn::ImportValue: !Sub '${ProjectName}-${Environment}-frontend-ecr-uri'
+          - Name: ECS_CLUSTER_NAME
+            Value:
+              Fn::ImportValue: !Sub '${ProjectName}-${Environment}-ecs-cluster'
+          - Name: ECS_SERVICE_NAME
+            Value: !Sub '${ProjectName}-${Environment}-frontend-service'
+          - Name: PROJECT_NAME
+            Value: !Ref ProjectName
+          - Name: ENVIRONMENT
+            Value: !Ref Environment
+      Source:
+        Type: CODECOMMIT
+        Location: !Sub 'https://git-codecommit.${AWS::Region}.amazonaws.com/v1/repos/${CodeRepositoryName}'
+        BuildSpec: ui-frontend/buildspec.yml
+      LogsConfig:
+        CloudWatchLogs:
+          Status: ENABLED
+          GroupName: !Sub '/aws/codebuild/${ProjectName}-frontend-build'
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-frontend-build'
+        - Key: Environment
+          Value: !Ref Environment
+
+  # CodeBuild Project - Backend (AgentCore)
+  BackendBuildProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: !Sub '${ProjectName}-backend-build'
+      Description: Build ARM64 backend image and push to ECR for AgentCore Runtime
+      ServiceRole: !GetAtt CodeBuildBackendRole.Arn
+      Artifacts:
+        Type: S3
+        Location: !Ref CodeBuildArtifactsBucket
+        Path: backend/
+        NamespaceType: BUILD_ID
+        Packaging: ZIP
+      Environment:
+        Type: ARM_CONTAINER
+        ComputeType: BUILD_GENERAL1_LARGE
+        Image: aws/codebuild/amazonlinux2-aarch64-standard:3.0
+        PrivilegedMode: true
+        EnvironmentVariables:
+          - Name: AWS_DEFAULT_REGION
+            Value: !Ref AWS::Region
+          - Name: AWS_ACCOUNT_ID
+            Value: !Ref AWS::AccountId
+          - Name: ECR_REPOSITORY_URI
+            Value:
+              Fn::ImportValue: !Sub '${ProjectName}-${Environment}-backend-ecr-uri'
+          - Name: PROJECT_NAME
+            Value: !Ref ProjectName
+          - Name: ENVIRONMENT
+            Value: !Ref Environment
+          - Name: AGENTCORE_RUNTIME_NAME
+            Value: !Sub '${ProjectName}-${Environment}-backend-runtime'
+          - Name: AGENTCORE_EXECUTION_ROLE_ARN
+            Value:
+              Fn::ImportValue: !Sub '${ProjectName}-${Environment}-agentcore-role-arn'
+          - Name: AGENTCORE_SECURITY_GROUP
+            Value:
+              Fn::ImportValue: !Sub '${ProjectName}-${Environment}-agentcore-sg-id'
+          - Name: AGENTCORE_SUBNET_1
+            Value:
+              Fn::ImportValue: !Sub '${ProjectName}-${Environment}-private-app-subnet-1'
+          - Name: AGENTCORE_SUBNET_2
+            Value:
+              Fn::ImportValue: !Sub '${ProjectName}-${Environment}-private-app-subnet-2'
+      Source:
+        Type: CODECOMMIT
+        Location: !Sub 'https://git-codecommit.${AWS::Region}.amazonaws.com/v1/repos/${CodeRepositoryName}'
+        BuildSpec: agentcore-be/buildspec.yml
+      LogsConfig:
+        CloudWatchLogs:
+          Status: ENABLED
+          GroupName: !Sub '/aws/codebuild/${ProjectName}-backend-build'
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-backend-build'
+        - Key: Environment
+          Value: !Ref Environment
+
+  # CloudWatch Log Groups for CodeBuild
+  FrontendBuildLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/codebuild/${ProjectName}-frontend-build'
+      RetentionInDays: 7
+
+  BackendBuildLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/codebuild/${ProjectName}-backend-build'
+      RetentionInDays: 7
+
+Outputs:
+  CodeRepositoryName:
+    Description: CodeCommit Repository Name (Existing)
+    Value: !Ref CodeRepositoryName
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-codecommit-repo-name'
+
+  CodeRepositoryCloneUrlHttp:
+    Description: CodeCommit Repository Clone URL (HTTP)
+    Value: !Sub 'https://git-codecommit.${AWS::Region}.amazonaws.com/v1/repos/${CodeRepositoryName}'
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-codecommit-clone-url-http'
+
+  CodeRepositoryCloneUrlSsh:
+    Description: CodeCommit Repository Clone URL (SSH)
+    Value: !Sub 'ssh://git-codecommit.${AWS::Region}.amazonaws.com/v1/repos/${CodeRepositoryName}'
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-codecommit-clone-url-ssh'
+
+  CodeRepositoryArn:
+    Description: CodeCommit Repository ARN
+    Value: !Sub 'arn:aws:codecommit:${AWS::Region}:${AWS::AccountId}:${CodeRepositoryName}'
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-codecommit-repo-arn'
+
+  FrontendBuildProjectName:
+    Description: Frontend CodeBuild Project Name
+    Value: !Ref FrontendBuildProject
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-frontend-build-project'
+
+  BackendBuildProjectName:
+    Description: Backend CodeBuild Project Name
+    Value: !Ref BackendBuildProject
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-backend-build-project'
+
+  CodeBuildArtifactsBucketName:
+    Description: S3 Bucket for CodeBuild Artifacts
+    Value: !Ref CodeBuildArtifactsBucket
+    Export:
+      Name: !Sub '${ProjectName}-${Environment}-codebuild-artifacts-bucket'

@@ -1,0 +1,217 @@
+# VCOMM Fleet Safety Analytics -- Correlation Rules
+# Analogous to Alidade's sign_conventions.yaml
+#
+# Defines how events from different tables are correlated to build
+# composite driver risk profiles and identify multi-signal patterns.
+
+version: "1.0"
+
+# ─── CROSS-TABLE CORRELATION STRATEGIES ──────────────────────────────
+# Tables are independent DynamoDB tables (no physical joins). Correlation
+# is performed in application logic by matching on shared keys.
+
+correlation_strategies:
+  by_driver:
+    description: >
+      Primary correlation axis. All tables share the same partition key (driver).
+      Query each table for a given driver to build a complete violation profile.
+    join_key: driver
+    applicable_tables: all
+    example_query: >
+      For driver "35132102", query FC_Vehicle_over_speeding_agg,
+      FC_Vehicle_dangerous_app_agg, FC_Harsh_turn_maneuvers_agg, etc.
+      to get a complete picture of their violation types and frequencies.
+
+  by_time_window:
+    description: >
+      Correlate events across tables that occurred within a configurable
+      time window. Useful for identifying event cascades (e.g., speeding
+      followed by harsh braking within 60 seconds).
+    join_key: ts
+    tolerance: 60
+    tolerance_unit: seconds
+    applicable_tables: all
+    example_query: >
+      Find instances where FC_Vehicle_over_speeding_agg and
+      FC_Harsh_braking_agg events for the same driver have ts values
+      within 60 seconds, suggesting a speed-then-brake cascade.
+
+  by_location_proximity:
+    description: >
+      Correlate events that occurred at nearby locations, regardless of
+      driver. Useful for identifying dangerous road segments / hotspots.
+    join_key: [lat, long]
+    tolerance: 0.5
+    tolerance_unit: km
+    applicable_tables:
+      - FC_Vehicle_over_speeding_agg
+      - FC_Vehicle_stop_sign_agg
+      - FC_Harsh_turn_maneuvers_agg
+      - FC_Vehicle_Curve_speeding_agg
+      - FC_Harsh_braking_agg
+      - FC_Vehicle_dangerous_app_agg
+      - FC_Vehicle_No_entry_Signs_violation_detection_agg
+    note: >
+      Some tables use lat/long, others use x_coords/y_coords or only
+      geometry (WKT). Normalize to lat/long before distance calculation.
+      Use Haversine formula for distance between coordinate pairs.
+
+  by_trip:
+    description: >
+      Correlate all events within a single trip using the drive_UUID field.
+      Available in most tables, though not always present (e.g., ~70% of
+      over-speeding records have drive_UUID).
+    join_key: [driver, drive_UUID]
+    applicable_tables:
+      - FC_Vehicle_drive_agg
+      - FC_Vehicle_dangerous_app_agg
+      - FC_Vehicle_over_speeding_agg
+      - FC_Vehicle_stop_sign_agg
+      - FC_Harsh_turn_maneuvers_agg
+      - FC_Vehicle_Curve_speeding_agg
+      - FC_Harsh_braking_agg
+    note: >
+      drive_UUID is a per-driver numeric trip ID (not globally unique).
+      Must combine with driver to get a unique trip identifier.
+      Not all events have drive_UUID; fall back to time-window correlation.
+
+  by_vehicle:
+    description: >
+      Correlate events across drivers who share the same vehicle.
+      Multiple drivers may operate the same vehicle in a fleet setting.
+    join_key: Vehicle_ID
+    index: Vehicle_ID-ts-index
+    applicable_tables:
+      - FC_Vehicle_drive_agg
+      - FC_Vehicle_dangerous_app_agg
+      - FC_Vehicle_over_speeding_agg
+      - FC_Vehicle_stop_sign_agg
+      - FC_Harsh_turn_maneuvers_agg
+      - FC_Vehicle_Curve_speeding_agg
+    note: >
+      FC_Harsh_braking_agg does NOT have the Vehicle_ID GSI.
+      For that table, query by driver then filter in application.
+
+# ─── COMPOSITE RISK SCORING ─────────────────────────────────────────
+# Weighted sum of normalized event counts plus score-based penalty.
+composite_risk_scoring:
+  formula: >
+    risk_score = (1.0 * red_light_norm
+                + 0.95 * no_entry_norm
+                + 0.9  * stop_sign_norm
+                + 0.85 * uturn_violation_norm
+                + 0.8  * dangerous_approach_norm
+                + 0.75 * line_passing_norm
+                + 0.7  * over_speeding_norm
+                + 0.65 * curve_speeding_norm
+                + 0.6  * harsh_braking_norm
+                + 0.5  * harsh_turn_norm)
+                * score_penalty_factor
+
+  normalization: >
+    For each event type, normalize the driver's event count against the
+    fleet baseline (events_per_driver from fleet_baselines).
+    norm = driver_count / fleet_avg_count. Cap at 3.0 to limit outlier impact.
+
+  score_penalty_factor: >
+    penalty = 1.0 + max(0, (fleet_mean_score - driver_avg_score) / 100)
+    A driver with a score of 70 when fleet mean is 90 gets a 1.2x multiplier.
+
+  output_range: >
+    Raw weighted sum (no fixed ceiling). Higher = more risk.
+    Typical range for "safe" drivers: 0-2.
+    Typical range for "risky" drivers: 2-6.
+    Typical range for "high_risk" drivers: 6+.
+
+# ─── EVENT CASCADE PATTERNS ──────────────────────────────────────────
+# Known multi-event sequences that indicate specific risk behaviours.
+cascade_patterns:
+  speed_then_brake:
+    events: [over_speeding, harsh_braking]
+    max_gap_seconds: 60
+    risk_multiplier: 1.3
+    description: >
+      Speeding followed quickly by harsh braking indicates the driver
+      was forced to react suddenly, possibly near a hazard.
+
+  approach_then_brake:
+    events: [dangerous_approach, harsh_braking]
+    max_gap_seconds: 30
+    risk_multiplier: 1.4
+    description: >
+      Tailgating followed by emergency braking. High rear-end collision risk.
+
+  speed_through_curve:
+    events: [over_speeding, curve_speeding]
+    max_gap_seconds: 120
+    risk_multiplier: 1.2
+    description: >
+      Driver maintains excessive speed into a curve. Loss-of-control risk.
+
+  multi_violation_trip:
+    threshold: 3
+    description: >
+      Three or more distinct violation types within a single trip (drive_UUID)
+      indicates a generally reckless driving session.
+    risk_multiplier: 1.5
+
+# ─── JOIN RELIABILITY MATRIX ──────────────────────────────────────────
+# Summarises which joins work for which tables and at what coverage level.
+join_reliability_matrix:
+  - join_type: driver
+    key: driver
+    reliability: HIGH
+    coverage: "100% for all tables"
+    notes: "Primary and most reliable join. Always available."
+
+  - join_type: trip
+    key: [driver, drive_UUID]
+    reliability: MEDIUM
+    coverage: "100% for 8 tables, 0% for UTurn tables"
+    notes: >
+      drive_UUID is absent in UTurn tables. For tables with coverage,
+      it is a per-driver sequential trip ID (not globally unique).
+
+  - join_type: vehicle
+    key: Vehicle_ID
+    reliability: MEDIUM
+    coverage: "Present in all tables but TYPE MISMATCH in UTurn tables (Number vs String)"
+    notes: "Cast to string before comparing across tables."
+
+  - join_type: time_proximity
+    key: ts
+    reliability: HIGH
+    coverage: "100% for all tables"
+    notes: "All tables use Unix epoch seconds. Safe for time-window correlation."
+
+  - join_type: location_proximity
+    key: [lat, lon]
+    reliability: MEDIUM
+    coverage: "100% via Athena view (COALESCE normalises x_coords/y_coords)"
+    notes: >
+      Raw DynamoDB queries must handle lat/long vs x_coords/y_coords.
+      Athena all_violations view already normalises coordinates.
+
+# ─── GEOGRAPHIC ANALYSIS GUIDANCE ──────────────────────────────────
+geographic_analysis:
+  city_field_available: false
+  description: >
+    There is NO explicit city, area, or route field in any table.
+    The only address-like fields are 'address' in stop_sign (Hebrew street names,
+    122 records) and 'Road' in curve_speeding (numeric road ID, 783 records).
+  workarounds:
+    - method: bounding_box
+      description: >
+        Define geographic bounding boxes for known areas using lat/lon ranges.
+        Use the get_location_violations tool with a center point and radius.
+    - method: grid_clustering
+      description: >
+        Use find_violation_hotspots tool which clusters by ~1km grid cells.
+
+# ─── TOLERANCE PARAMETERS ────────────────────────────────────────────
+tolerances:
+  time_window_seconds: 60
+  location_radius_km: 0.5
+  normalization_cap: 3.0
+  score_penalty_floor: 1.0
+  minimum_events_for_correlation: 2

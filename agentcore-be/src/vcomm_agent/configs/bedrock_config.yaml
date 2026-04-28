@@ -1,0 +1,14 @@
+MODEL_ID: "us.anthropic.claude-sonnet-4-20250514-v1:0"
+ADDITIONAL_MODEL_FIELDS: NULL
+DELAY: 5  # seconds
+MAX_ATTEMPTS: 5
+CLIENT_CONFIG:
+  region_name: "us-east-1"
+
+INFERENCE_CONFIG:
+  temperature: 0.5
+
+REASONING_CONFIG:
+  thinking:
+    type: "enabled"
+    budget_tokens: 1024

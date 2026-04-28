@@ -1,0 +1,12 @@
+# Core
+tqdm
+imagesize~=1.4.1
+
+# AWS
+boto3==1.38.23
+
+# Database
+psycopg2-binary==2.9.11
+
+# Optional
+# supervisely==6.73.289

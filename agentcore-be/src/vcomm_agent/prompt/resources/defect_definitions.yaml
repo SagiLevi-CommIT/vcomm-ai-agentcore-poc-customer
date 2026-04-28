@@ -1,0 +1,71 @@
+- name: CORROSION
+  structural_description: Chemical deterioration of steel reinforcement or metal structural elements that reduces load-bearing capacity and can lead to expansion and concrete cracking.
+  visual_description: Rust-colored staining, pitting, or deterioration of metal surfaces.
+
+- name: CRACK
+  structural_description: Breaks in material continuity that can indicate structural stress, settlement, or material failure, potentially compromising load distribution. Not all cracks are structurally significant; some may be cosmetic or due to shrinkage.
+  visual_description: Linear separations or fissures in concrete, ranging from hairline to wide openings.
+
+- name: SPALLING
+  structural_description: Loss of concrete cover that exposes reinforcement to environmental elements and reduces structural integrity.
+  visual_description: Chipped, flaked, or broken concrete pieces exposing aggregate or reinforcement beneath.
+
+- name: EFFLORESCENCE
+  structural_description: Indicates water movement through concrete. While the deposits themselves are not structurally harmful, they signal moisture infiltration that can lead to other deterioration mechanisms like freeze-thaw damage or reinforcement corrosion.
+  visual_description: White, chalky mineral deposits on concrete surfaces.
+
+- name: LEAKAGE
+  structural_description: Evidence of past or intermittent water infiltration through structural elements that can accelerate deterioration and reduce structural lifespan.
+  visual_description: Water stains, wet spots, or evidence of water flow through structural elements.
+
+- name: EXPOSED REINFORCEMENT
+  structural_description: Critical condition where reinforcement is vulnerable to corrosion, significantly reducing structural capacity.
+  visual_description: Steel reinforcing bars visible through damaged or missing concrete cover.
+
+- name: SECTION LOSS
+  structural_description: Reduction in cross-sectional area that directly impacts load-carrying capacity and structural performance. Typically results from severe spalling, corrosion, impact damage, or deterioration.
+  visual_description: Missing or severely deteriorated portions of structural elements.
+
+- name: DISTORTION
+  structural_description: Shape changes that can indicate overloading, impact damage, or structural instability.
+  visual_description: Bent, warped, or deformed structural elements that deviate from original geometry.
+
+- name: HONEYCOMB
+  structural_description: Construction defect that reduces concrete strength and durability due to incomplete consolidation.
+  visual_description: Voids and air pockets in concrete creating a porous, honeycomb-like appearance.
+
+- name: CORROSION HOLE
+  structural_description: Advanced deterioration of metal elements that significantly reduces structural capacity and requires immediate attention.
+  visual_description: Holes or perforations in metal elements caused by severe corrosion.
+
+- name: DEBRIS
+  structural_description: Generally not structurally significant but can trap moisture, block drainage paths, and mask underlying defects during inspection.
+  visual_description: Accumulated foreign materials on or around structural elements.
+
+- name: COATING FAILURE
+  structural_description: Loss of protection that exposes underlying materials to environmental damage and accelerated deterioration.
+  visual_description: Peeling, cracking, or missing protective coatings on surfaces.
+
+- name: SINK
+  structural_description: Indicates foundation issues, soil settlement, or structural movement that can affect stability.
+  visual_description: Localized depression or settlement in structural elements or surrounding areas.
+
+- name: JOINT DIRT
+  structural_description: Primarily a maintenance issue. Can impede proper joint function and should be cleaned, but rarely causes immediate structural concerns.
+  visual_description: Accumulation of dirt, debris, or foreign material in expansion joints.
+
+- name: VEGETATION
+  structural_description: Root systems can cause cracking and deterioration, while vegetation can trap moisture and accelerate decay.
+  visual_description: Plant growth on or near structural elements.
+
+- name: RUST STAIN
+  structural_description: Early indicator of reinforcement corrosion that may not yet affect structural capacity but requires monitoring. Often indicates corrosion is beginning beneath the surface.
+  visual_description: Orange or brown discoloration on surfaces indicating metal corrosion.
+
+- name: EROSION
+  structural_description: Progressive loss of material that can undermine structural elements and reduce load-bearing capacity.
+  visual_description: Gradual wearing away of material surfaces, often creating irregular patterns.
+
+- name: ACTIVE LEAKAGE
+  structural_description: Immediate evidence of waterproofing failure requiring urgent attention to prevent accelerated deterioration. Indicates active water infiltration at time of inspection.
+  visual_description: Visible water flow or dripping through structural elements during inspection.

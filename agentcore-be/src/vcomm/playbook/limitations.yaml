@@ -1,0 +1,190 @@
+# VCOMM Fleet Safety Analytics -- Limitations & Constraints
+#
+# Documents known limitations, data constraints, and caveats that
+# the agent must account for when answering user queries.
+
+version: "1.0"
+
+# ─── DATA ARCHITECTURE ───────────────────────────────────────────────
+data_architecture:
+  - id: no_joins
+    severity: high
+    description: >
+      Tables are independent DynamoDB tables with no foreign key relationships.
+      There is no JOIN capability. All cross-table correlation must be performed
+      in application logic by querying each table independently and merging
+      results by driver, ts, Vehicle_ID, or drive_UUID.
+
+  - id: large_drive_table
+    severity: critical
+    description: >
+      FC_Vehicle_drive_agg contains 20.8M+ items (~5.5 GB). A full table scan
+      is prohibitively expensive and slow. ALWAYS query by partition key (driver)
+      with a sort key range on ts. Use the Vehicle_ID-ts-index GSI when querying
+      by vehicle. Never issue a Scan operation on this table.
+    mitigation: >
+      Use Query with KeyConditionExpression. Limit result sets with Limit parameter.
+      Use pagination (ExclusiveStartKey) for large result sets.
+
+  - id: no_vehicle_gsi_on_braking
+    severity: medium
+    description: >
+      FC_Harsh_braking_agg does not have the Vehicle_ID-ts-index GSI.
+      To query harsh braking events by vehicle, you must first look up
+      which drivers operated that vehicle (from other tables), then query
+      by each driver's partition key.
+
+# ─── TIMESTAMP FORMAT ────────────────────────────────────────────────
+timestamp_format:
+  - id: ts_is_unix
+    severity: medium
+    description: >
+      The sort key "ts" is a Unix epoch timestamp (seconds since 1970-01-01).
+      Example: 1748762022 = 2025-06-01T07:13:42Z. Always convert to
+      human-readable format when presenting to users.
+
+  - id: gps_ts_is_local
+    severity: low
+    description: >
+      The "gps_ts" field is a human-readable timestamp string in local Israel
+      time (Asia/Jerusalem, UTC+2 / UTC+3 DST). It does NOT include timezone
+      info in the string. Example: "2025-06-01 10:13:42.760".
+      The "ts" field is in UTC. There is a 2-3 hour offset between them.
+
+# ─── EMPTY TABLES ────────────────────────────────────────────────────
+empty_tables:
+  - id: no_red_light_data
+    tables:
+      - FC_Vehicle_red_light_agg
+      - FC_Line_passing_agg
+      - FC_Vehicle_No_Left_Turn_violation_detection_agg
+      - FC_Vehicle_No_Right_Turn_violation_detection_agg
+    severity: medium
+    description: >
+      These 4 tables exist with proper schema but contain zero items.
+      The agent must not claim there are no red-light violations in the fleet;
+      rather, the data is simply not available / not yet collected.
+    agent_guidance: >
+      When asked about red light violations, line passing, or no-turn violations,
+      respond: "Data for this violation type has not been collected yet.
+      The table schema exists but contains no records."
+
+# ─── MINIMAL DATA TABLES ────────────────────────────────────────────
+minimal_data_tables:
+  - id: very_few_records
+    tables:
+      - { name: FC_Vehicle_No_entry_Signs_violation_detection_agg, count: 2 }
+      - { name: FC_Vehicle_No_Left_UTurn_violation_detection_agg, count: 3 }
+      - { name: FC_Vehicle_No_Right_UTurn_violation_detection_agg, count: 3 }
+    severity: medium
+    description: >
+      These tables have fewer than 5 records. Statistical analysis
+      (trends, percentiles, averages) is not meaningful at this volume.
+    agent_guidance: >
+      Present these as individual incident records rather than computing
+      statistics. Say "There have been N recorded incidents" rather than
+      computing averages or trends.
+
+# ─── DATA SCOPE ──────────────────────────────────────────────────────
+data_scope:
+  - id: geographic_scope
+    severity: low
+    description: >
+      All data is from vehicle operations in Israel. Latitude range ~31.2-33.2,
+      longitude range ~34.5-36.0. Road rules, speed limits, and sign types
+      follow Israeli traffic law.
+
+  - id: temporal_scope
+    severity: medium
+    description: >
+      Fleet data spans December 2024 to March 2026, but coverage varies by type:
+      - dangerous_approach: Jun 2025 - Mar 2026 (24,750 events)
+      - harsh_turn: Jun 2025 - Mar 2026 (13,023 events)
+      - over_speeding: Jun 2025 - Mar 2026 (5,431 events)
+      - curve_speeding: Sep 2025 - Mar 2026 (783 events)
+      - harsh_braking: Jan 2026 - Mar 2026 (454 events)
+      - stop_sign: Jun 2025 - Mar 2026 (122 events)
+      - UTurn tables: Dec 2024 only (3 events each)
+      - no_entry: Aug 2025 - Mar 2026 (2 events)
+      Always use get_data_coverage to verify available data before answering.
+
+  - id: fleet_size
+    severity: low
+    description: >
+      75 unique drivers and 10 unique vehicles. This is a small fleet.
+      Statistical measures like percentiles and standard deviations have
+      limited precision. Present rankings as "N of 20" rather than
+      precise percentile values.
+
+# ─── ANALYTICAL CONSTRAINTS ──────────────────────────────────────────
+analytical_constraints:
+  - id: no_ml_predictions
+    severity: medium
+    description: >
+      All "predictive" insights are trend extrapolation (week-over-week
+      direction, consecutive-increase detection). There is no trained ML
+      model. The agent must never claim ML-based predictions.
+    agent_guidance: >
+      Use language like "based on the observed trend" or "if the current
+      pattern continues" rather than "the model predicts" or "AI forecasts".
+
+  - id: score_is_external
+    severity: low
+    description: >
+      The avg_driver_score is computed by the VCOMM telematics platform,
+      not by this system. We consume it as a given metric. We do not
+      know the exact formula used to compute it.
+
+  - id: no_real_time
+    severity: low
+    description: >
+      Data is aggregated, not real-time streaming. There may be a delay
+      between when an event occurs and when it appears in DynamoDB.
+
+  - id: drive_uuid_not_always_present
+    severity: medium
+    description: >
+      The drive_UUID field coverage varies significantly across tables:
+      100% in drive_agg, stop_sign, harsh_turn, curve_speeding, harsh_braking, no_entry;
+      99.5% in dangerous_app and over_speeding;
+      0% in UTurn tables (no drive_UUID at all).
+      Trip-level analysis is impossible for UTurn events.
+
+  - id: no_city_field
+    severity: high
+    description: >
+      No table contains a city, area, or route field. The only address-like
+      fields are 'address' in stop_sign (Hebrew street names, 122 records) and
+      'Road' in curve_speeding (numeric road ID, 783 records). City-level
+      queries require geographic bounding boxes on lat/lon coordinates.
+
+  - id: vehicle_id_type_mismatch
+    severity: medium
+    description: >
+      Vehicle_ID is stored as a String in most tables but as a Number (Decimal)
+      in the UTurn tables. Cross-table joins on Vehicle_ID may fail for UTurn
+      data unless the type is cast to string first.
+
+  - id: different_data_windows
+    severity: high
+    description: >
+      Each violation type covers a DIFFERENT time window. There is no single
+      month where ALL types have data. The agent MUST check data coverage
+      before concluding "no data" for a given time range. Use get_data_coverage
+      tool to verify which types have data in the requested period.
+
+# ─── COST & PERFORMANCE ─────────────────────────────────────────────
+cost_and_performance:
+  - id: dynamo_read_cost
+    severity: high
+    description: >
+      DynamoDB reads are billed per read capacity unit. Large queries
+      (especially on FC_Vehicle_drive_agg) can be expensive. Always use
+      the most selective query possible and limit result counts.
+
+  - id: cross_account_access
+    severity: medium
+    description: >
+      DynamoDB tables are in account 610019588209 (us-east-1), accessed
+      via cross-account IAM role assumption. Network latency is higher
+      than same-account access. Batch queries where possible.

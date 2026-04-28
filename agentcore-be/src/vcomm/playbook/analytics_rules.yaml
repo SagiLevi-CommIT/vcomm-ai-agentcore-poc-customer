@@ -1,0 +1,235 @@
+# VCOMM Fleet Safety Analytics -- Analytics Rules
+# Analogous to Alidade's derived_views.yaml
+#
+# Rules for trend detection, anomaly detection, predictive signals,
+# risk scoring, fleet percentile computation, and geographic hotspots.
+
+version: "1.0"
+
+# ─── TREND DETECTION ─────────────────────────────────────────────────
+trend_detection:
+  description: >
+    Analyze week-over-week changes in violation counts and driver scores
+    to classify each driver's trajectory.
+  time_bucket: week
+  comparison: week_over_week
+  classification:
+    improving:
+      condition: "change < -10%"
+      label: Improving
+      description: "Violation count decreased by more than 10% week-over-week"
+    stable:
+      condition: "-10% <= change <= +10%"
+      label: Stable
+      description: "Violation count changed by less than 10% week-over-week"
+    deteriorating:
+      condition: "change > +10%"
+      label: Deteriorating
+      description: "Violation count increased by more than 10% week-over-week"
+  thresholds:
+    improvement_pct: -10.0
+    deterioration_pct: 10.0
+  minimum_data_points: 2
+  note: >
+    Requires at least 2 weeks of data to compute a trend.
+    For drivers with fewer data points, classify as "insufficient_data".
+
+# ─── PREDICTIVE SIGNALS ─────────────────────────────────────────────
+predictive_signals:
+  early_warning:
+    description: >
+      Flag a driver when their weekly violation count has increased
+      for 3 or more consecutive weeks.
+    consecutive_increases: 3
+    label: Early Warning
+    recommended_action: "Proactive coaching session before violations escalate further."
+  sustained_risk:
+    description: >
+      Flag when a driver's average score has been below 70 for 4+ consecutive weeks.
+    score_threshold: 70
+    consecutive_weeks_below: 4
+    label: Sustained Risk
+    recommended_action: "Management escalation. Consider temporary route restriction."
+  rapid_deterioration:
+    description: >
+      Flag when a single week's violation count is 3x or more of the
+      previous week.
+    week_over_week_multiplier: 3.0
+    label: Rapid Deterioration
+    recommended_action: "Immediate review. Check for vehicle issues or personal circumstances."
+
+# ─── ANOMALY DETECTION ───────────────────────────────────────────────
+# Gap 5 introduces multidimensional z-score detection. The legacy
+# trailing-average multiplier is kept for back-compat (used by
+# detect_driver_anomalies); the z-threshold config is used by the new
+# multidim tools (get_driver_time_profile, get_driver_location_profile,
+# get_driver_violation_profile, get_driver_combined_anomalies).
+anomaly_detection:
+  description: >
+    Multidimensional silent-insight detection. Each slice (time, location,
+    driver, violation, or combination) is scored by its appropriate peer
+    baseline. ``is_interesting`` is true when abs(z_score) >= z_threshold
+    AND the baseline has at least ``min_confidence_n`` samples.
+  method: zscore_multidim
+  z_threshold: 2.0
+  min_confidence_n: 5
+  trailing_window_weeks: 4
+  # Legacy fields kept for detect_driver_anomalies compatibility.
+  anomaly_threshold_multiplier: 2.0
+  anomaly_condition: >
+    current_week_count >= 2.0 * trailing_4_week_average
+  label: Anomaly
+  baselines:
+    time_of_day: driver_trailing_4w
+    day_of_week: driver_trailing_12w
+    month_of_year: fleet_monthly
+    violation_type: fleet_per_driver
+    location_grid: fleet_per_grid
+    location_city: fleet_per_city
+  dimensions_enabled:
+    - time_of_day
+    - day_of_week
+    - month_of_year
+    - violation_type
+    - location_city
+    - driver_hour_violation
+    - driver_weekday_city
+  note: >
+    Anomaly detection is per-driver, per-slice. A driver may have an
+    anomaly in harsh_braking (time-of-day) but not in over_speeding. The
+    ``is_interesting`` flag is set ONLY for statistically significant
+    deviations; other slices are returned with is_interesting=false and
+    must NOT be surfaced to the user unless explicitly asked.
+
+# ─── LOCATION RENDERING (MANDATORY FOR USER-FACING OUTPUT) ──────────
+location_rendering:
+  description: >
+    User-facing answers MUST stay at city granularity. Internal tools may
+    use 1-km grid cells or raw lat/lon coordinates for anomaly
+    computation, but the final answer exposes only city names (or,
+    when the city cannot be determined, the region bucket: north / center /
+    south / tzrifin / heavy).
+  user_facing_granularity: city
+  internal_granularity: [grid_cell_1km, lat_lon]
+  city_boundaries:
+    # Rough bounding boxes for the main fleet cities; used by
+    # ``_coord_to_city`` to label grid-cell anomalies at report time.
+    tel_aviv: { min_lat: 32.04, max_lat: 32.13, min_lon: 34.75, max_lon: 34.83 }
+    jerusalem: { min_lat: 31.70, max_lat: 31.82, min_lon: 35.18, max_lon: 35.25 }
+    haifa: { min_lat: 32.78, max_lat: 32.85, min_lon: 34.95, max_lon: 35.05 }
+    beer_sheva: { min_lat: 31.23, max_lat: 31.28, min_lon: 34.76, max_lon: 34.82 }
+    ashdod: { min_lat: 31.77, max_lat: 31.83, min_lon: 34.63, max_lon: 34.70 }
+    netanya: { min_lat: 32.30, max_lat: 32.35, min_lon: 34.83, max_lon: 34.88 }
+    rishon_lezion: { min_lat: 31.95, max_lat: 32.02, min_lon: 34.75, max_lon: 34.82 }
+    petah_tikva: { min_lat: 32.08, max_lat: 32.12, min_lon: 34.85, max_lon: 34.92 }
+    rehovot: { min_lat: 31.87, max_lat: 31.92, min_lon: 34.78, max_lon: 34.82 }
+    tzrifin: { min_lat: 31.95, max_lat: 32.02, min_lon: 34.83, max_lon: 34.89 }
+  fallback_label: "elsewhere"
+
+# ─── RISK SCORING ────────────────────────────────────────────────────
+risk_scoring:
+  description: >
+    Compute a single risk score for a driver over a given time period.
+    Uses weighted event counts normalized against fleet baselines.
+  formula: >
+    risk_score = SUM(event_count_i * risk_weight_i / fleet_baseline_i)
+                 * score_penalty_factor
+  weights:
+    FC_Vehicle_red_light_agg: 1.0
+    FC_Vehicle_No_entry_Signs_violation_detection_agg: 0.95
+    FC_Vehicle_stop_sign_agg: 0.9
+    FC_Vehicle_No_Left_UTurn_violation_detection_agg: 0.85
+    FC_Vehicle_No_Right_UTurn_violation_detection_agg: 0.85
+    FC_Vehicle_dangerous_app_agg: 0.8
+    FC_Line_passing_agg: 0.75
+    FC_Vehicle_over_speeding_agg: 0.7
+    FC_Vehicle_Curve_speeding_agg: 0.65
+    FC_Harsh_braking_agg: 0.6
+    FC_Harsh_turn_maneuvers_agg: 0.5
+    FC_Vehicle_No_Left_Turn_violation_detection_agg: 0.8
+    FC_Vehicle_No_Right_Turn_violation_detection_agg: 0.8
+  score_penalty_factor: >
+    1.0 + max(0, (fleet_mean_score - driver_score) / 100)
+  output:
+    safe: { max: 2.0 }
+    moderate: { min: 2.0, max: 4.0 }
+    risky: { min: 4.0, max: 6.0 }
+    high_risk: { min: 6.0 }
+
+# ─── PERCENTILE COMPUTATION ─────────────────────────────────────────
+percentile_computation:
+  description: >
+    Rank drivers within the fleet by score or event count to identify
+    top performers and bottom performers.
+  metrics:
+    - field: avg_driver_score
+      higher_is_better: true
+    - field: total_violations
+      higher_is_better: false
+  brackets:
+    top_10_pct:
+      label: "Top 10% (Safest)"
+      threshold: 90
+    bottom_10_pct:
+      label: "Bottom 10% (Most Violations)"
+      threshold: 10
+    median:
+      label: "Fleet Median"
+      threshold: 50
+  minimum_fleet_size: 5
+  note: >
+    With only 20 drivers, percentile brackets are coarse.
+    Present as "top N of 20" rather than precise percentile values.
+
+# ─── HOTSPOT DETECTION ───────────────────────────────────────────────
+hotspot_detection:
+  description: >
+    Identify geographic areas with high concentrations of violations
+    using a grid-based approach over the Israel operating area.
+  method: grid_cell
+  grid_cell_size_km: 1.0
+  bounding_box:
+    min_lat: 31.0
+    max_lat: 33.5
+    min_long: 34.0
+    max_long: 36.0
+  min_events_per_cell: 5
+  classification:
+    moderate_hotspot:
+      min_events: 5
+      max_events: 19
+      label: Moderate Hotspot
+    high_hotspot:
+      min_events: 20
+      max_events: 49
+      label: High-Density Hotspot
+    critical_hotspot:
+      min_events: 50
+      label: Critical Hotspot
+  aggregation: >
+    Count all violation events (from all event tables) that fall within
+    each grid cell. Normalize by number of trips passing through the cell
+    if trip-level data is available (FC_Vehicle_drive_agg).
+  coordinate_fields:
+    primary: [lat, long]
+    fallback_xy: [x_coords, y_coords]
+    fallback_wkt: geometry
+  note: >
+    Geometry field can be POINT or LINESTRING. For LINESTRING, use the
+    midpoint. For POINT, extract lat/long directly.
+
+# ─── TIME-OF-DAY ANALYSIS ───────────────────────────────────────────
+time_of_day_analysis:
+  description: >
+    Bucket events by hour-of-day (from gps_ts) to identify periods
+    of elevated risk.
+  buckets:
+    early_morning: { start_hour: 5, end_hour: 8, label: "Early Morning (05-08)" }
+    morning: { start_hour: 8, end_hour: 12, label: "Morning (08-12)" }
+    afternoon: { start_hour: 12, end_hour: 17, label: "Afternoon (12-17)" }
+    evening: { start_hour: 17, end_hour: 21, label: "Evening (17-21)" }
+    night: { start_hour: 21, end_hour: 5, label: "Night (21-05)" }
+  timezone: "Asia/Jerusalem"
+  note: >
+    gps_ts is in local Israel time. ts (Unix epoch) is UTC.
+    Use gps_ts for time-of-day bucketing, ts for absolute ordering.

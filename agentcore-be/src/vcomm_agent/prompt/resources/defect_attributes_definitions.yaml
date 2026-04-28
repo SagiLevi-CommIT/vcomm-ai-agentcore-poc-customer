@@ -1,0 +1,20 @@
+- name: Last Seen
+  type: unix timestamps in milliseconds
+  description: The most recent date and time the defect was observed, inspected or recorded - Always convert to proper date format - to_timestamp(<unix_timestamp_field>/1000)
+
+- name: Safety
+  type: boolean
+  description: Indicates whether the defect poses any safety concern (true = safety risk, false = no direct safety risk).
+
+- name: image_path
+  type: string
+  description: File path or URL pointing to the stored image associated with the defect - Never use this field unless specifically asked to retrieve an image (e.g., "Provide the image for defect ID 12345").
+
+- name: Work Order
+  type: string
+  description: Identifier of the work order created to address the defect, if applicable.
+
+- name: Repaired
+  type: string
+  description: Indicates whether the defect has been repaired or resolved (Yes = repaired)
+

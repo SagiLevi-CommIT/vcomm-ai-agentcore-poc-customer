@@ -1,0 +1,8 @@
+# Client-signed golden checks (Jan 2026 fleet totals). Tolerance allows small data drift.
+# See IMPLEMENTATION_STATUS.md — Data Reconciliation Investigation for Excel vs live DDB notes.
+january_2026:
+  start_ts: 1767225600
+  end_ts: 1769903999
+  expected_total_distance_km: 26171
+  expected_total_driving_seconds: 2259300  # 627h 35m
+  tolerance_pct: 2.0

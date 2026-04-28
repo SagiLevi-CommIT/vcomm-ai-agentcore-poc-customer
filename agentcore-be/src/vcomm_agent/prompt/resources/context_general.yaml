@@ -1,0 +1,23 @@
+our_company: |
+  Dynamic Infrastructure is an AI-powered technology company specializing in civil infrastructure management. 
+  We help clients manage and interpret information related to bridges, culverts, roads, and other civil infrastructure assets. 
+  Clients provide images, inspection reports, and other documentation, which we analyze using advanced AI techniques to deliver 
+  actionable insights, condition assessments, and streamlined asset-management workflows.
+
+user: |
+  A professional civil infrastructure management organization focused on monitoring, maintaining, and assessing the condition of their assets. 
+  They look for information that supports effective lifecycle management, condition evaluation, and maintenance planning. 
+  They are comfortable with technical terminology related to infrastructure systems.
+  The client is a county government agency. When the user mentions "county" in the query, interpret that to mean all data in their database.
+  The client manages a single county - assume the name of the client company is the county name.
+
+domain: |
+  - NBI (National Bridge Inventory) standards apply for bridge ratings. NBI is often synonymous with bridge condition ratings.
+  - NBI conditions are always numeric values from 0-9; Poor condition is 0-3, Fair is 4-6, Good is 7-9.
+  - If the user asks simply for "condition", or "NBI", interpret that as overall bridge condition rating.
+
+data_limitations: |
+  - No data describing temporal trends or changes over time is available, do not infer or assume time-based patterns - e.g "What is the defect that deteriorates fastest?" cannot be answered.
+  - Never infer properties from names or paths alone - always rely on data explicitly provided in the database.
+  - Do not infer severity from defect type or vice versa - they are independent attributes.
+

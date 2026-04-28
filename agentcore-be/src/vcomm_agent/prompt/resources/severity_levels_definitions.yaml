@@ -1,0 +1,17 @@
+level_0:
+  severity_id: 0
+  label: Unknown
+  description: Defects with unspecified or undetermined severity level.
+level_1:
+  severity_id: 1
+  label: Low
+  description: Minor defects that do not significantly impact structural integrity or safety.
+level_2:
+  severity_id: 2
+  label: Medium
+  description: Defects that may affect structural performance and should be monitored or repaired in a timely manner.
+level_3:
+  severity_id: 3
+  label: High
+  description: Severe defects that compromise structural integrity and require immediate attention or repair.
+

@@ -1,0 +1,183 @@
+1. you are in vcomm-ai-poc folder, Delete all identifier files under to ai-poc folder and subfolders as well
+2. verify or Change all customer naming at all files to vcomm
+3. Region is N. Virginia (us-east-1) verify or change at all files 
+4. verify or Change the VPC CIDR to 10.145.16.0/20 and all the cidrs of the subnets accoring to it 
+5. You are working with codecommit repo, verify this and push the code to the repo
+6. Read the project-instructions and all readme and deployment files and create a todo workplan to deploy a full AI POC environmnet based on the frontend application and agentcore bedrock runtime backrnd application for vcomm customer. verify this after changes of the naming !
+7. Review and Deploy the VPC Stack
+8. Review and Deploy the app stack
+9. Verify the cicd stack to deploy the codebuild and run it 
+start with frontend, review the code, fix it, push to repo build and deploy from codebuild project
+10. Run the codebuild of the frontend 
+11. Run the codebuild of the Agentcore backend and verify it was created and working  
+12. You need to update the frontend with the backend agentcore ARN that was created
+13. Verify full e2e testing including the cloudwatch logs
+
+*** Important !! ***
+ONCE CONNECTED TO AWS,  DONT OPEN NEW TERMINALS AGAIN AND AGAIN !!
+Infrastrcture updates:
+* No VPC peering
+* No RDS database
+* No s3 of lancedb 
+* The problem is that AgentCore Runtime doesn't support all availability zones. 
+    ***It only supports: use2-az1, use2-az2, use2-az3!!!***
+***important***
+
+*** Important !! ***
+
+Application resources creation 
+region: us-east-1
+
+
+I need to connect to this DynamoDB tables from my backend
+The tables are in account ID : 610019588209
+Region is: us-east-1
+
+1. test if you can connect from my account to these DynamoDB tables
+2. If not what us needed to be able to connect to these tables from the AI POC account id 095128162384
+3. create the connection and verify the agentcore can connect to these tables
+4. Verify i can ask questions from frontend about these tables and get the answers
+
+FC_Vehicle_red_light_agg
+FC_Vehicle_drive_agg
+FC_Vehicle_dangerous_app_agg
+FC_Vehicle_over_speeding_agg
+FC_Vehicle_stop_sign_agg
+FC_Harsh_turn_maneuvers_agg
+FC_Line_passing_agg
+FC_Vehicle_Curve_speeding_agg
+FC_Vehicle_No_entry_Signs_violation_detection_agg
+FC_Vehicle_No_Left_Turn_violation_detection_agg
+FC_Vehicle_No_Right_Turn_violation_detection_agg
+FC_Vehicle_No_Left_UTurn_violation_detection_agg
+FC_Vehicle_No_Right_UTurn_violation_detection_agg
+FC_Harsh_braking_agg
+
+# PAY ATTENTION
+# vcomm AI - AgentCore Implementation
+READ THE AGENTCORE_README.md AS IT IS A AGENTCORE RUNTIME BACKEND Deployment
+This implementation follows the AWS Bedrock AgentCore pattern with Strands Agents SDK.
+## Architecture
+
+source data files are in the selected region and called vcomm-input and vcomm-output
+application resources are in vcomm-full-app folder
+seperate the application resources into an architecture of a frontend and backend
+ALB -> ECS FronteEnd -> ALB -> BackEnd Agentcore 
+
+
+Need to connect the subnets between the new VPC and the RDS VPC 
+Need to open the SGR of the RDS the Agentcore SGR
+Verify the agentcore can reach the RDS
+
+
+resources in the seperated folders should include in every folder of frontened (ECS task) and backend (Agentcore):
+--Frontend 
+1. src folder
+2. dockerfile
+3. requirements
+4. env 
+5. ecs-task-definition
+
+--Backend
+1. src folder
+2. dockerfile
+3. requirements
+4. env 
+
+
+Verify that the ALB route /chat is activating the Agentcore and ask a question that will test all the route from the ALB -> ECS FronteEnd -> ALB -> BackEnd Agentcore and logging to the cloudwatch logs
+
+CF Infrastrcture creation and application deployment
+
+Based on this folder ai-poc folder need to create the same project
+consider the copilot-instructions file and context7 and aws best practice file
+Naming convension should be by the AWS-NAMING-CONVENSION.md file 
+you already have the cf stack in infrastructure folder change according to the values given, dont create new files
+create the project in phases
+1. infrastructure cf - vpc and networking
+2. infrastructure cf - app stack
+3. ui-fronetend folder - build, push to ECR and deploy the ECS
+4. agentcore-be folder - build, push to ECR and deploy the image into agetcore runtime instead of a Agentcore
+
+There is no need for the data s3 bucket and source data already deployed
+
+infrastructure 1 stack should create VPC and networking
+infrastructure 2 stack should create iam roles and polices, ECR for images, ECS, ALB as baseline to frontend and backend 
+
+***important***
+The problem is that AgentCore Runtime doesn't support all availability zones. 
+It only supports: use1-az4, use1-az1, use1-az2 !!!
+***important***
+
+FrontEnd:
+Need to verify the seperated streamlit code in the s3-ui-fe folder, read the requirments and create a dockerfile to build, push to ecr and deploy to the ECS exists in the us-east-1 region we created in the app stack
+Add cloudwatch logs logging of the /ecs/vcomm-poc-frontend log group
+change the README from API Gateway (dosent exist) to ALB diagram
+
+ALB - Verify that the alb security group is opened only to my ip 0.0.0.0 and it will not harm the connectivity between the frontend redirecting to the alb and the BackEnd Agentcore - 
+Change the tak definition URL to using the ALB's private IP address directly in the tasks definition of the Frontend ECS task and update the security gorups accordingly
+change the source data the the AI will point to to a source RDS database
+
+BackEnd:
+change the Agentcore code in the agentcore-be folder, read the requirments and create a dockerfile to build, push to ecr and deploy to the Agentcore in the us-east-1 region we created in the app stack
+The buildspec is using hardcoded subnet IDs that don't exist. Need to fix the CI/CD stack to use the correct subnets from CloudFormation exports
+
+### ARM64 Requirement
+⚠️ **Amazon Bedrock AgentCore requires ARM64 architecture for all deployed agents.**
+
+issues:
+
+Knowledge DB
+When using Knowledge DB, verify we do use the Knowledge DB and not lancedb files 
+Verify that the backend kambad has permissions to  use the Knowledge DB points to the Knowledge DB ID
+
+Bedrock Client
+**BEDROCK_MODEL_ID sholud always be anthropic.claude-sonnet-4-20250514-v1:0**
+Remove the access key and secret and work with account connected credentials
+
+Add cloudwatch logs logging of the /aws/Agentcore/vcomm-poc-backend log group
+change the README from API Gateway to ALB diagram
+
+change the source data the the AI will poit to to a bucket called s3-vcomm-custom-datasources-us-east-1
+
+Tests:
+Verify that the ALB route /chat is activating the Agentcore and ask a question that will test all the route from the ALB -> ECS FronteEnd -> ALB -> BackEnd Agentcore and logging to the cloudwatch logs
+
+Notes:
+The ALB should be internet facing
+only 1 nat gateway is needed
+no need to 2 RTB in private, 1 rtb private for both AZs and both private subnets - all 4 subnets
+
+Change the DEPLOYMENT.md and README.md to support the infrastracture created 
+
+infrastructure should be created with next values
+Customer name: vcomm
+Environments name: poc
+Region: us-east-1
+VPC: 10.145.16.0/20
+Subnets are:
+Subnets should be at us-east-1
+net-dev-private-az1 10.145.16.0/24
+net-dev-private-az2 10.145.17.0/24
+net-dev-public-az1 10.145.18.0/24
+net-dev-public-az2 10.145.19.0/24
+net-dev-data-az1 10.145.20.0/24
+net-dev-data-az2 10.145.21.0/24
+
+Stop before any phase to get approval
+
+CI\CD
+There is a cicd folder
+**Important**
+verify there is no latest in the image but build_id
+**Important**
+need you to create a cf stack that will do the following:
+1. create a codecommit called vcomm-ai-poc-aws with all the local code
+2. push the code to the repo
+3. create a codebuild project for the frontend that will take the code from the s3-ui-fe folder, build, push to the ECR and deploy to the created ECS cluster
+4. create a codebuild project for the backend that will take the code from the s3-lambda-be folder, build, push to the ECR and deploy to the backend lambda
+The buildspec is using hardcoded subnet IDs that don't exist. Need to fix the CI/CD stack to use the correct subnets from CloudFormation exports
+i want to be able move to work from the vcomm-ai-poc-aws downloaded code and work succefully with the codebuild projects taken the code from the aws codecommit repo 
+**Important**
+verify there is no latest in the image but build_id
+**Important**

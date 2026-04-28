@@ -1,0 +1,536 @@
+# VCOMM Fleet Safety Analytics -- Table Definitions
+# Analogous to Alidade's join_graph.yaml
+#
+# Defines all 14 DynamoDB tables used by the fleet safety analytics system.
+# Each table stores a specific type of driving event or violation aggregation.
+#
+# Common schema: partition_key=driver(S), sort_key=ts(N)
+# Common GSI:    Vehicle_ID-ts-index (partition=Vehicle_ID(S), sort=ts(N))
+#
+# Data resides in AWS account 610019588209, region us-east-1.
+
+version: "1.0"
+
+common_schema:
+  partition_key:
+    name: driver
+    type: S
+    description: Driver identifier (numeric string)
+  sort_key:
+    name: ts
+    type: N
+    description: Unix epoch timestamp of the event
+  gsi:
+    name: Vehicle_ID-ts-index
+    partition_key: { name: Vehicle_ID, type: S }
+    sort_key: { name: ts, type: N }
+    description: Enables queries by vehicle across time
+
+shared_fields:
+  - name: driver
+    type: S
+    description: Driver identifier (partition key)
+  - name: ts
+    type: N
+    description: Unix epoch timestamp (sort key)
+  - name: Vehicle_ID
+    type: S
+    description: Vehicle identifier
+  - name: avg_driver_score
+    type: N
+    description: Driver safety score at time of event (0-100)
+  - name: gps_ts
+    type: S
+    description: Human-readable GPS timestamp (e.g. "2025-06-01 10:13:42.760")
+  - name: geometry
+    type: S
+    description: WKT geometry (POINT or LINESTRING)
+
+tables:
+  # ─── HIGH-VOLUME BEHAVIOR TABLE ─────────────────────────────────────
+  - name: FC_Vehicle_drive_agg
+    description: >
+      Per-second driving telemetry aggregation. Contains accelerometer readings,
+      speed, distance, and GPS coordinates for every second of every trip.
+      This is the primary driving behavior table.
+    signal_type: behavior
+    has_data: true
+    item_count: 20832650
+    size_mb: 5541.0
+    risk_weight: 0.0
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields:
+      - { name: acc_x, type: N, description: "Lateral acceleration (milli-g)" }
+      - { name: acc_z, type: N, description: "Vertical acceleration (milli-g)" }
+      - { name: speed, type: N, description: "Instantaneous speed (km/h)", note: "Present in avg_driver_speed field" }
+      - { name: avg_driver_speed, type: N, description: "Average speed for the trip (km/h)" }
+      - { name: distance, type: N, description: "Distance delta in km for this second" }
+      - { name: total_distance, type: N, description: "Total trip distance (km)" }
+      - { name: total_time, type: N, description: "Total trip duration (seconds)" }
+      - { name: time_diff, type: N, description: "Seconds since prior sample; often 1, can exceed 1 on telemetry gaps" }
+      - { name: drive_UUID, type: N, description: "Trip identifier within a driver session" }
+      - { name: label, type: N, description: "Event classification label" }
+      - { name: urban, type: N, description: "Urban road indicator (0=rural, 1=urban)" }
+      - { name: point, type: S, description: "WKT POINT geometry" }
+      - { name: lat, type: N, description: "Latitude" }
+      - { name: long, type: N, description: "Longitude" }
+    access_notes: >
+      CRITICAL: 20M+ items. NEVER full-scan. Always query by driver (partition key)
+      or Vehicle_ID (GSI) with time range. Use pagination for large result sets.
+
+  # ─── VIOLATION TABLES (POPULATED) ───────────────────────────────────
+  - name: FC_Vehicle_dangerous_app_agg
+    description: >
+      Dangerous approach events -- driver gets too close to the vehicle ahead.
+      Records include approach speed and coordinate pairs.
+    signal_type: violation
+    has_data: true
+    item_count: 24750
+    size_mb: 5.5
+    risk_weight: 0.8
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields:
+      - { name: speed_x, type: N, description: "Approach speed (km/h)" }
+      - { name: distance, type: N, description: "Approach distance (meters)" }
+      - { name: x_coords, type: N, description: "Longitude of event" }
+      - { name: y_coords, type: N, description: "Latitude of event" }
+      - { name: total, type: N, description: "Running total of events for this driver" }
+      - { name: drive_UUID, type: N, description: "Trip identifier" }
+
+  - name: FC_Vehicle_over_speeding_agg
+    description: >
+      Over-speeding events where the driver exceeded the road speed limit.
+      Includes recorded speed and violation score.
+    signal_type: violation
+    has_data: true
+    item_count: 5431
+    size_mb: 1.2
+    risk_weight: 0.7
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields:
+      - { name: speed, type: N, description: "Recorded speed at violation (km/h)" }
+      - { name: score, type: N, description: "Violation severity score" }
+      - { name: total, type: N, description: "Running total of events for this driver" }
+      - { name: lat, type: N, description: "Latitude" }
+      - { name: long, type: N, description: "Longitude" }
+      - { name: drive_UUID, type: N, description: "Trip identifier (present ~70%)" }
+
+  - name: FC_Vehicle_stop_sign_agg
+    description: >
+      Stop sign violation events where the driver failed to stop at a stop sign.
+    signal_type: violation
+    has_data: true
+    item_count: 122
+    size_mb: 0.02
+    risk_weight: 0.9
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields:
+      - { name: speed, type: N, description: "Speed when passing stop sign (km/h)" }
+      - { name: score, type: N, description: "Violation severity score" }
+      - { name: total, type: N, description: "Running total of events" }
+      - { name: address, type: S, description: "Street address of stop sign (Hebrew)" }
+      - { name: lat, type: N, description: "Latitude" }
+      - { name: long, type: N, description: "Longitude" }
+      - { name: drive_UUID, type: N, description: "Trip identifier" }
+
+  - name: FC_Harsh_turn_maneuvers_agg
+    description: >
+      Harsh turning events (left and right). Indicates aggressive steering behaviour.
+    signal_type: violation
+    has_data: true
+    item_count: 13023
+    size_mb: 3.3
+    risk_weight: 0.5
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields:
+      - { name: event_type, type: S, description: "harsh_left_turn or harsh_right_turn" }
+      - { name: speed, type: N, description: "Speed at time of harsh turn (km/h)" }
+      - { name: lat, type: N, description: "Latitude" }
+      - { name: long, type: N, description: "Longitude" }
+      - { name: drive_UUID, type: N, description: "Trip identifier" }
+
+  - name: FC_Vehicle_Curve_speeding_agg
+    description: >
+      Curve speeding events where the driver took a curve faster than the
+      recommended speed for that road geometry.
+    signal_type: violation
+    has_data: true
+    item_count: 783
+    size_mb: 0.1
+    risk_weight: 0.65
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields:
+      - { name: speed, type: N, description: "Speed through the curve (km/h)", note: "May not always be present" }
+      - { name: score, type: N, description: "Violation severity score", note: "May not always be present" }
+      - { name: Road, type: N, description: "Road number" }
+      - { name: total, type: N, description: "Running total of events" }
+      - { name: lat, type: N, description: "Latitude" }
+      - { name: long, type: N, description: "Longitude" }
+      - { name: drive_UUID, type: N, description: "Trip identifier" }
+
+  - name: FC_Harsh_braking_agg
+    description: >
+      Harsh braking events where sudden deceleration exceeded safety thresholds.
+    signal_type: violation
+    has_data: true
+    item_count: 454
+    size_mb: 0.08
+    risk_weight: 0.6
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: []
+    key_fields:
+      - { name: event_type, type: S, description: "Always 'harsh_braking'" }
+      - { name: speed_drop_kmh, type: N, description: "Speed drop in km/h" }
+      - { name: lat, type: N, description: "Latitude" }
+      - { name: long, type: N, description: "Longitude" }
+      - { name: drive_UUID, type: N, description: "Trip identifier" }
+    access_notes: >
+      No Vehicle_ID GSI on this table. Query only by driver partition key.
+
+  # ─── SIGN VIOLATION TABLES (MINIMAL DATA) ──────────────────────────
+  - name: FC_Vehicle_No_entry_Signs_violation_detection_agg
+    description: >
+      No-entry sign violation events. Driver entered a road marked with a no-entry sign.
+    signal_type: violation
+    has_data: true
+    item_count: 2
+    size_mb: 0.0
+    risk_weight: 0.95
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields:
+      - { name: total, type: N, description: "Running total of events" }
+      - { name: lat, type: N, description: "Latitude" }
+      - { name: long, type: N, description: "Longitude" }
+      - { name: drive_UUID, type: N, description: "Trip identifier" }
+
+  - name: FC_Vehicle_No_Left_UTurn_violation_detection_agg
+    description: >
+      No left U-turn violation events.
+    signal_type: violation
+    has_data: true
+    item_count: 3
+    size_mb: 0.0
+    risk_weight: 0.85
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields:
+      - { name: lat, type: N, description: "Latitude" }
+      - { name: long, type: N, description: "Longitude" }
+
+  - name: FC_Vehicle_No_Right_UTurn_violation_detection_agg
+    description: >
+      No right U-turn violation events.
+    signal_type: violation
+    has_data: true
+    item_count: 3
+    size_mb: 0.0
+    risk_weight: 0.85
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields:
+      - { name: lat, type: N, description: "Latitude" }
+      - { name: long, type: N, description: "Longitude" }
+
+  # ─── EMPTY TABLES (SCHEMA EXISTS, NO DATA) ─────────────────────────
+  - name: FC_Vehicle_red_light_agg
+    description: >
+      Red light violation events. Schema exists but table is currently empty.
+    signal_type: violation
+    has_data: false
+    item_count: 0
+    size_mb: 0.0
+    risk_weight: 1.0
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields: []
+
+  - name: FC_Line_passing_agg
+    description: >
+      Lane-line crossing / illegal passing events. Schema exists but table is currently empty.
+    signal_type: violation
+    has_data: false
+    item_count: 0
+    size_mb: 0.0
+    risk_weight: 0.75
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields: []
+
+  - name: FC_Vehicle_No_Left_Turn_violation_detection_agg
+    description: >
+      No left turn violation events. Schema exists but table is currently empty.
+    signal_type: violation
+    has_data: false
+    item_count: 0
+    size_mb: 0.0
+    risk_weight: 0.8
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields: []
+
+  - name: FC_Vehicle_No_Right_Turn_violation_detection_agg
+    description: >
+      No right turn violation events. Schema exists but table is currently empty.
+    signal_type: violation
+    has_data: false
+    item_count: 0
+    size_mb: 0.0
+    risk_weight: 0.8
+    schema:
+      partition_key: driver
+      sort_key: ts
+      gsi: [Vehicle_ID-ts-index]
+    key_fields: []
+
+# ─── CONCEPT HIERARCHY ──────────────────────────────────────────────
+# Maps user-facing concepts to specific tables, views, and tools.
+concept_hierarchy:
+  violation:
+    description: >
+      ANY event from any of the 13 violation tables. When the user says
+      "violations", "total violations", "all violations", or "violation count",
+      this means the UNION of ALL 13 violation tables.
+    athena_source: all_violations
+    tool: count_violations
+    includes:
+      - dangerous_approach_violations
+      - harsh_turn_violations
+      - over_speeding_violations
+      - curve_speeding_violations
+      - harsh_braking_violations
+      - stop_sign_violations
+      - no_left_uturn_violations
+      - no_right_uturn_violations
+      - no_entry_violations
+      - red_light_violations
+      - line_passing_violations
+      - no_left_turn_violations
+      - no_right_turn_violations
+
+  trip:
+    description: >
+      A single driving session identified by (driver, drive_UUID) in FC_Vehicle_drive_agg.
+      Per-second telemetry rows share the same drive_UUID. Trip metadata (total_time,
+      total_distance) is embedded in each row.
+    primary_table: FC_Vehicle_drive_agg
+    join_key: [driver, drive_UUID]
+
+  driver_profile:
+    description: >
+      A complete picture of a driver's safety. Combines violation counts across all
+      types plus avg_driver_score from drive_agg. Use get_driver_profile tool.
+    tables: all
+    tool: get_driver_profile
+
+  safety_score:
+    description: >
+      The avg_driver_score field, a 0-100 metric computed by the telematics platform.
+      Higher is safer. Available in drive_agg and all violation tables.
+    field: avg_driver_score
+
+# ─── DATA WINDOWS (per violation type, from Athena investigation) ───
+# Each entry shows the actual min/max timestamps for data in that type.
+# CRITICAL: Different types cover DIFFERENT periods. No single month has all data.
+data_windows:
+  dangerous_approach_violations:
+    min_ts: 1748762751
+    max_ts: 1773082921
+    min_date: "2025-06-01"
+    max_date: "2026-03-09"
+    count: 24750
+    unique_drivers: 66
+
+  harsh_turn_violations:
+    min_ts: 1748763746
+    max_ts: 1773091041
+    min_date: "2025-06-01"
+    max_date: "2026-03-09"
+    count: 13023
+    unique_drivers: 67
+
+  over_speeding_violations:
+    min_ts: 1748919482
+    max_ts: 1773082725
+    min_date: "2025-06-03"
+    max_date: "2026-03-09"
+    count: 5431
+    unique_drivers: 70
+
+  curve_speeding_violations:
+    min_ts: 1757593367
+    max_ts: 1773051077
+    min_date: "2025-09-11"
+    max_date: "2026-03-09"
+    count: 783
+    unique_drivers: 21
+
+  harsh_braking_violations:
+    min_ts: 1768368540
+    max_ts: 1773069777
+    min_date: "2026-01-14"
+    max_date: "2026-03-09"
+    count: 454
+    unique_drivers: 18
+
+  stop_sign_violations:
+    min_ts: 1749470976
+    max_ts: 1773061901
+    min_date: "2025-06-09"
+    max_date: "2026-03-09"
+    count: 122
+    unique_drivers: 30
+
+  no_left_uturn_violations:
+    min_ts: 1735467436
+    max_ts: 1735467436
+    min_date: "2024-12-29"
+    max_date: "2024-12-29"
+    count: 3
+    unique_drivers: 3
+
+  no_right_uturn_violations:
+    min_ts: 1735467434
+    max_ts: 1735467434
+    min_date: "2024-12-29"
+    max_date: "2024-12-29"
+    count: 3
+    unique_drivers: 3
+
+  no_entry_violations:
+    min_ts: 1754198445
+    max_ts: 1772432853
+    min_date: "2025-08-03"
+    max_date: "2026-03-02"
+    count: 2
+    unique_drivers: 2
+
+  empty_tables:
+    - red_light_violations
+    - line_passing_violations
+    - no_left_turn_violations
+    - no_right_turn_violations
+
+  overall:
+    total_violations: 44571
+    unique_drivers: 75
+    earliest_data: "2024-12-29"
+    latest_data: "2026-03-09"
+
+# ─── COLUMN SEMANTICS ─────────────────────────────────────────────
+# Documents cases where the same column name has DIFFERENT meanings
+# across tables, or where different column names represent the same concept.
+column_semantics:
+  location_columns:
+    description: >
+      Location coordinates use DIFFERENT column names across tables.
+      The Athena all_violations view normalizes this with COALESCE.
+    mapping:
+      - columns: [lat, long]
+        tables: [drive_agg, over_speeding, stop_sign, harsh_turn, curve_speeding, harsh_braking, no_entry, uturn_tables]
+      - columns: [x_coords, y_coords]
+        tables: [dangerous_app]
+        note: "x_coords = longitude, y_coords = latitude"
+    athena_normalization: "COALESCE(lat, y_coords) AS lat, COALESCE(long, x_coords) AS lon"
+
+  distance_column:
+    description: >
+      The 'distance' column has DIFFERENT units and meanings.
+    mapping:
+      - table: FC_Vehicle_drive_agg
+        meaning: "Per-second distance delta in kilometres"
+      - table: FC_Vehicle_dangerous_app_agg
+        meaning: "Approach distance to leading vehicle in metres"
+
+  speed_columns:
+    description: >
+      Speed-related columns have different names and meanings.
+    mapping:
+      - column: speed
+        tables: [over_speeding, stop_sign, harsh_turn]
+        meaning: "Speed at time of violation in km/h"
+      - column: speed_x
+        tables: [dangerous_app]
+        meaning: "Approach speed in km/h"
+      - column: speed_drop_kmh
+        tables: [harsh_braking]
+        meaning: "Speed decrease at braking event in km/h"
+      - column: avg_driver_speed
+        tables: [drive_agg]
+        meaning: "Average trip speed in km/h"
+
+  vehicle_id_type:
+    description: >
+      Vehicle_ID is a STRING in most tables but a NUMBER (Decimal) in
+      the UTurn tables. This type mismatch can cause join failures.
+    affected_tables:
+      - FC_Vehicle_No_Left_UTurn_violation_detection_agg
+      - FC_Vehicle_No_Right_UTurn_violation_detection_agg
+
+# ─── JOIN RELIABILITY MATRIX ─────────────────────────────────────
+# How reliable is each join key for each table.
+join_reliability:
+  drive_uuid_coverage:
+    description: "Percentage of rows that have a non-null drive_UUID"
+    by_table:
+      FC_Vehicle_drive_agg: 100.0
+      FC_Vehicle_stop_sign_agg: 100.0
+      FC_Harsh_turn_maneuvers_agg: 100.0
+      FC_Vehicle_Curve_speeding_agg: 100.0
+      FC_Harsh_braking_agg: 100.0
+      FC_Vehicle_No_entry_Signs_violation_detection_agg: 100.0
+      FC_Vehicle_dangerous_app_agg: 99.5
+      FC_Vehicle_over_speeding_agg: 99.5
+      FC_Vehicle_No_Left_UTurn_violation_detection_agg: 0.0
+      FC_Vehicle_No_Right_UTurn_violation_detection_agg: 0.0
+
+  driver_key:
+    description: "Driver partition key is present and reliable in ALL tables"
+    coverage: 100.0
+    reliability: HIGH
+
+  vehicle_id_key:
+    description: "Vehicle_ID is present in all tables but has type mismatch in UTurn tables"
+    reliability: MEDIUM
+    issue: "UTurn tables store Vehicle_ID as Number, all others as String"
+
+fleet_metadata:
+  unique_drivers: 75
+  unique_vehicles: 10
+  primary_data_period: "December 2024 to March 2026"
+  location: "Israel (lat ~31.2-33.2, long ~34.5-36.0)"
+  total_violations: 44571
+  total_items_approximate: 20877221
+  total_size_mb: 5551.66

@@ -1,0 +1,233 @@
+# VCOMM Fleet Safety Analytics -- Driver Behavior Model
+# Analogous to Alidade's entity_definitions.yaml
+#
+# Defines how driver safety scores are interpreted, risk is classified,
+# event severity is ranked, and fleet-level baselines are established.
+
+version: "1.0"
+
+# ─── RISK CLASSIFICATION ─────────────────────────────────────────────
+# Based on avg_driver_score (0-100 scale, present in every event table).
+# Higher score = safer driver.
+risk_classification:
+  safe:
+    min_score: 85
+    max_score: 100
+    label: Safe
+    color: "#22c55e"
+    description: >
+      Driver consistently follows traffic rules with minimal violations.
+      Score above 85 indicates a well-disciplined driver.
+    recommended_action: "Continue monitoring. Eligible for safety bonuses."
+
+  moderate:
+    min_score: 70
+    max_score: 84
+    label: Moderate Risk
+    color: "#f59e0b"
+    description: >
+      Driver has occasional violations but remains within acceptable bounds.
+      May have periodic speeding or harsh maneuver events.
+    recommended_action: "Flag for quarterly review. Recommend defensive driving refresher."
+
+  risky:
+    min_score: 50
+    max_score: 69
+    label: Risky
+    color: "#f97316"
+    description: >
+      Driver shows a pattern of unsafe behavior. Frequent violations
+      across multiple categories.
+    recommended_action: "Mandatory coaching session. Restrict to lower-risk routes if possible."
+
+  high_risk:
+    min_score: 0
+    max_score: 49
+    label: High Risk
+    color: "#ef4444"
+    description: >
+      Driver exhibits dangerous driving patterns that pose immediate risk
+      to themselves, passengers, and other road users.
+    recommended_action: "Suspend from active duty pending retraining. Management review required."
+
+# ─── SEVERITY WEIGHTS (client-defined point-deduction table) ─────────
+# Replaces the former 1-5 severity scale with raw weight_points taken
+# directly from the client's "משקלי ארועים.xlsx". Heavier weight means
+# more dangerous. Fleet-safety scoring uses this table as the single
+# source of truth; the LLM must NEVER invent severity labels and must
+# cite weight_points verbatim from tool responses.
+#
+# violation_type values match the ``all_violations.violation_type`` Athena
+# column so tool output and playbook stay aligned.
+severity_weights:
+  - violation_type: red_light_violations
+    weight_points: 12
+    description_en: Running a red light
+    description_he: חציית רמזורים באור אדום
+    data_available: true
+
+  - violation_type: line_passing_violations
+    weight_points: 12
+    description_en: Crossing a solid lane-divider line
+    description_he: חצית פס הפרדה רצוף
+    data_available: true
+
+  - violation_type: stop_sign_violations
+    weight_points: 8
+    description_en: Failing to obey a stop sign
+    description_he: אי-ציות לתמרור עצור
+    data_available: true
+
+  - violation_type: no_entry_violations
+    weight_points: 8
+    description_en: Entering a prohibited road ("no entry")
+    description_he: כניסה באין כניסה
+    data_available: true
+
+  - violation_type: no_left_turn_violations
+    weight_points: 8
+    description_en: Prohibited left turn
+    description_he: פנייה שמאלה אסורה
+    data_available: true
+
+  - violation_type: no_right_turn_violations
+    weight_points: 8
+    description_en: Prohibited right turn
+    description_he: פנייה ימינה אסורה
+    data_available: true
+
+  - violation_type: no_left_uturn_violations
+    weight_points: 8
+    description_en: Prohibited left U-turn
+    description_he: פרסה שמאלה אסורה
+    data_available: true
+
+  - violation_type: no_right_uturn_violations
+    weight_points: 8
+    description_en: Prohibited right U-turn
+    description_he: פרסה ימינה אסורה
+    data_available: true
+
+  - violation_type: harsh_braking_violations
+    weight_points: 4
+    description_en: Harsh braking
+    description_he: בלימה חזקה
+    data_available: true
+
+  - violation_type: curve_speeding_violations
+    weight_points: 4
+    description_en: Excessive speed in curves on winding roads
+    description_he: מהירות מופרזת בעיקולים בכבישים מפותלים
+    data_available: true
+
+  - violation_type: over_speeding_violations
+    weight_points: 4
+    description_en: Over-speeding (ramps / descent / general)
+    description_he: מהירות מופרזת ברמפות / ירידות חדות
+    data_available: true
+
+  - violation_type: harsh_turn_violations
+    weight_points: 2
+    description_en: Excessive speed in sharp turns
+    description_he: מהירות מוגזמת בפניות חדות
+    data_available: true
+
+  - violation_type: dangerous_approach_violations
+    weight_points: 2
+    description_en: Dangerous approach (insufficient slow-down near junctions / obstacles)
+    description_he: אי-האטה מספקת (צמתים / מעברי חצייה / פסי האטה / מנהרות / כיכרות / האט ותן זכות / כביש מתחיל / עיקולים בכבישים מהירים)
+    data_available: true
+    sub_types:
+      - { scenario: proxy_wrong_way_one_way_urban, weight_points: 12, description_he: "נסיעה נגד התנועה ברחוב חד-סטרי (בעיר)" }
+      - { scenario: junction, weight_points: 2, description_he: "אי-האטה מספקת לפני צמתים" }
+      - { scenario: pedestrian_crossing, weight_points: 1, description_he: "אי-האטה מספקת בקרבת מעברי חצייה" }
+      - { scenario: highway_curve, weight_points: 2, description_he: "אי-האטה מספקת בעיקולים בכבישים מהיר" }
+      - { scenario: speed_bumps, weight_points: 2, description_he: "אי-האטה מספקת על פסי האטה" }
+      - { scenario: tunnels, weight_points: 2, description_he: "אי-האטה מספקת בכניסה למנהרות" }
+      - { scenario: narrowing_road, weight_points: 2, description_he: "אי-האטה מספקת לפני כביש הולך ונעשה צר" }
+      - { scenario: roundabouts, weight_points: 4, description_he: "אי-האטה מספקת בכיכרות" }
+      - { scenario: yield, weight_points: 4, description_he: "אי-האטה מספקת בהאט ותן זכות" }
+
+  # --- Client-listed event types that have NO corresponding violation table -----
+  # Included so the client sees we honored their full list; tools never return
+  # results for these (data_available: false).
+
+  - violation_type: height_restricted
+    weight_points: 6
+    description_en: Driving in height-restricted zones
+    description_he: נסיעה באזורים מוגבלי גובה
+    data_available: false
+
+  - violation_type: weight_restricted
+    weight_points: 12
+    description_en: Driving in weight-restricted zones
+    description_he: נסיעה באזורים מוגבלי משקל
+    data_available: false
+
+  - violation_type: weather_dependent_risk
+    weight_points: 12
+    description_en: Weather-dependent risks
+    description_he: סיכונים תלויי מזג אוויר
+    data_available: false
+
+# Fleet-safety score formula (server-side).
+# normalized_count = violation_count for the driver / trips for the driver
+# (falls back to raw count if trip count is unavailable).
+fleet_safety_score:
+  max_score: 100
+  score_formula: "score = max(0, max_score - sum(weight_points_i * normalized_count_i))"
+  notes:
+    - "max_score is a baseline, not the observed maximum."
+    - "Always cite weight_points verbatim from severity_weights; never invent a value."
+    - "The telematics-derived avg_driver_score (drive_agg) is a separate metric and stays unchanged."
+
+# ─── SCORE INTERPRETATION ────────────────────────────────────────────
+score_interpretation:
+  field_name: avg_driver_score
+  scale: [0, 100]
+  direction: higher_is_safer
+  description: >
+    The avg_driver_score is a composite safety metric computed by the VCOMM
+    telematics platform. It reflects the driver's overall safety performance
+    across all monitored behaviors. Scores are updated per-event and reflect
+    the driver's rolling average at the time the event was recorded.
+  bands:
+    - range: [95, 100]
+      interpretation: "Excellent -- minimal or no violations"
+    - range: [85, 94]
+      interpretation: "Good -- occasional minor events, well within safety norms"
+    - range: [70, 84]
+      interpretation: "Fair -- noticeable violation frequency, coaching may help"
+    - range: [50, 69]
+      interpretation: "Poor -- significant pattern of unsafe behavior"
+    - range: [0, 49]
+      interpretation: "Dangerous -- immediate intervention required"
+
+# ─── FLEET COMPARISON BASELINES ──────────────────────────────────────
+# Derived from actual data discovery across all tables.
+fleet_baselines:
+  fleet_size:
+    drivers: 20
+    vehicles: 10
+  score_distribution:
+    mean: 90
+    median: 88
+    std_dev: 8
+    min_observed: 48
+    max_observed: 100
+    p10: 68
+    p25: 83
+    p75: 95
+    p90: 99
+  event_frequency:
+    dangerous_approach_per_driver: 1237.5
+    over_speeding_per_driver: 271.6
+    harsh_turn_per_driver: 651.2
+    curve_speeding_per_driver: 39.2
+    harsh_braking_per_driver: 22.7
+    stop_sign_per_driver: 6.1
+  notes: >
+    Baselines computed from discovery scan of June 2025 data.
+    Per-driver averages are fleet-wide means; individual drivers
+    vary significantly. Use these as reference points for
+    "above average" / "below average" comparisons.

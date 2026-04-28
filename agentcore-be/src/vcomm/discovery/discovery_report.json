@@ -1,0 +1,2175 @@
+{
+  "scan_timestamp": "2026-03-24T20:27:55.462914+00:00",
+  "total_tables": 14,
+  "total_items_approximate": 20877221,
+  "total_size_bytes": 5821337597,
+  "total_size_mb": 5551.66,
+  "unique_drivers_across_samples": [
+    "23889501",
+    "311589",
+    "311650",
+    "322342",
+    "35132102",
+    "35144202",
+    "365048",
+    "382960",
+    "420010",
+    "4309508",
+    "510245",
+    "651428",
+    "652887",
+    "656789",
+    "72828402",
+    "72841902",
+    "781583",
+    "818179",
+    "823472",
+    "838227"
+  ],
+  "unique_driver_count": 20,
+  "unique_vehicles_across_samples": [
+    "23889501",
+    "35132102",
+    "35144202",
+    "4309108",
+    "4309508",
+    "4309608",
+    "4309708",
+    "72828402",
+    "72841902",
+    "8675033"
+  ],
+  "unique_vehicle_count": 10,
+  "scan_duration_ms": 9975,
+  "access_strategy_recommendation": {
+    "max_table_items": 20832650,
+    "total_items": 20877221,
+    "needs_pagination": true,
+    "needs_batching": true,
+    "recommendation": "Some tables exceed 50K items. Add pagination support to scan_table."
+  },
+  "tables": [
+    {
+      "table_name": "FC_Vehicle_red_light_agg",
+      "item_count": 0,
+      "table_size_bytes": 0,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 0
+        }
+      ],
+      "sample_size": 0,
+      "attributes": {},
+      "unique_drivers_in_sample": [],
+      "unique_driver_count_in_sample": 0,
+      "unique_vehicles_in_sample": [],
+      "unique_vehicle_count_in_sample": 0,
+      "timestamp_range": {},
+      "scan_duration_ms": 1018
+    },
+    {
+      "table_name": "FC_Vehicle_drive_agg",
+      "item_count": 20832650,
+      "table_size_bytes": 5810568662,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 20832650
+        }
+      ],
+      "sample_size": 50,
+      "attributes": {
+        "ts": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 1748762022.0,
+            "max": 1748762071.0,
+            "mean": 1748762046.5,
+            "median": 1748762046.5,
+            "stdev": 14.5774
+          }
+        },
+        "acc_z": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": -8446.0,
+            "max": -6491.0,
+            "mean": -7493.52,
+            "median": -7536.0,
+            "stdev": 515.9893
+          }
+        },
+        "distance": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 0.0,
+            "max": 0.933652444658796,
+            "mean": 0.0447,
+            "median": 0.0,
+            "stdev": 0.1454
+          }
+        },
+        "acc_x": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": -935.0,
+            "max": 452.0,
+            "mean": -131.12,
+            "median": -197.5,
+            "stdev": 362.6763
+          }
+        },
+        "Vehicle_ID": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "35132102"
+          ]
+        },
+        "label": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 0.0,
+            "max": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0
+          }
+        },
+        "time_diff": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 1.0,
+            "max": 1.0,
+            "mean": 1.0,
+            "median": 1.0,
+            "stdev": 0.0
+          }
+        },
+        "avg_driver_speed": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 1,
+            "min": 42.0,
+            "max": 42.0,
+            "mean": 42.0
+          }
+        },
+        "urban": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 0.0,
+            "max": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0
+          }
+        },
+        "driver": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "35132102"
+          ]
+        },
+        "total_time": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 1,
+            "min": 1366.0,
+            "max": 1366.0,
+            "mean": 1366.0
+          }
+        },
+        "total_distance": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 1,
+            "min": 12.615154249751928,
+            "max": 12.615154249751928,
+            "mean": 12.6152
+          }
+        },
+        "drive_UUID": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 1.0,
+            "max": 1.0,
+            "mean": 1.0,
+            "median": 1.0,
+            "stdev": 0.0
+          }
+        },
+        "avg_driver_score": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 1,
+            "min": 92.0,
+            "max": 92.0,
+            "mean": 92.0
+          }
+        },
+        "point": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 7,
+          "sample_values": [
+            "POINT (35.345238 32.924204)",
+            "POINT (35.345238 32.924205)",
+            "POINT (35.345242 32.924206)",
+            "POINT (35.345252 32.924206)",
+            "POINT (35.345253 32.924206)",
+            "POINT (35.345254 32.924207)",
+            "POINT (35.345256 32.924207)"
+          ]
+        },
+        "gps_ts": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 50,
+          "sample_values": [
+            "2025-06-01 10:13:42.760",
+            "2025-06-01 10:13:43.760",
+            "2025-06-01 10:13:44.760",
+            "2025-06-01 10:13:45.760",
+            "2025-06-01 10:13:46.760",
+            "2025-06-01 10:13:47.760",
+            "2025-06-01 10:13:48.760",
+            "2025-06-01 10:13:49.770",
+            "2025-06-01 10:13:50.770",
+            "2025-06-01 10:13:51.770"
+          ]
+        },
+        "lat": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 32.924204,
+            "max": 32.924207,
+            "mean": 32.9242,
+            "median": 32.9242,
+            "stdev": 0.0
+          }
+        },
+        "long": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 35.345238,
+            "max": 35.345256,
+            "mean": 35.3453,
+            "median": 35.3453,
+            "stdev": 0.0
+          }
+        },
+        "geometry": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 7,
+          "sample_values": [
+            "POINT (35.345238 32.924204)",
+            "POINT (35.345238 32.924205)",
+            "POINT (35.345242 32.924206)",
+            "POINT (35.345252 32.924206)",
+            "POINT (35.345253 32.924206)",
+            "POINT (35.345254 32.924207)",
+            "POINT (35.345256 32.924207)"
+          ]
+        }
+      },
+      "unique_drivers_in_sample": [
+        "35132102"
+      ],
+      "unique_driver_count_in_sample": 1,
+      "unique_vehicles_in_sample": [
+        "35132102"
+      ],
+      "unique_vehicle_count_in_sample": 1,
+      "timestamp_range": {
+        "min_ts": 1748762022,
+        "max_ts": 1748762071,
+        "min_datetime": "2025-06-01T07:13:42+00:00",
+        "max_datetime": "2025-06-01T07:14:31+00:00"
+      },
+      "scan_duration_ms": 466
+    },
+    {
+      "table_name": "FC_Vehicle_dangerous_app_agg",
+      "item_count": 24750,
+      "table_size_bytes": 5814786,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 24750
+        }
+      ],
+      "sample_size": 50,
+      "attributes": {
+        "ts": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 1748762751.0,
+            "max": 1749034528.0,
+            "mean": 1748954464.86,
+            "median": 1748950420.0,
+            "stdev": 75629.4345
+          }
+        },
+        "distance": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 21.823306427216213,
+            "max": 28.858657747636936,
+            "mean": 24.0942,
+            "median": 24.2462,
+            "stdev": 1.3868
+          }
+        },
+        "drive_UUID": {
+          "type": "Decimal",
+          "present_count": 5,
+          "present_pct": 10.0,
+          "stats": {
+            "count": 5,
+            "min": 1.0,
+            "max": 4.0,
+            "mean": 2.8,
+            "median": 4.0,
+            "stdev": 1.6432
+          }
+        },
+        "speed_x": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 21.823306427216213,
+            "max": 28.858657747636936,
+            "mean": 24.0942,
+            "median": 24.2462,
+            "stdev": 1.3868
+          }
+        },
+        "Vehicle_ID": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "35132102"
+          ]
+        },
+        "x_coords": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 34.93586425057537,
+            "max": 35.47988700638483,
+            "mean": 35.2462,
+            "median": 35.273,
+            "stdev": 0.145
+          }
+        },
+        "y_coords": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 32.106164016974155,
+            "max": 33.04339250956894,
+            "mean": 32.8418,
+            "median": 32.9101,
+            "stdev": 0.177
+          }
+        },
+        "total": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 11,
+            "min": 18.0,
+            "max": 112.0,
+            "mean": 67.4545,
+            "median": 60.0,
+            "stdev": 31.5194
+          }
+        },
+        "avg_driver_score": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 83.0,
+            "max": 99.0,
+            "mean": 90.26,
+            "median": 92.0,
+            "stdev": 5.5211
+          }
+        },
+        "driver": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "35132102"
+          ]
+        },
+        "gps_ts": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 50,
+          "sample_values": [
+            "2025-06-01 10:25:51.540",
+            "2025-06-01 10:26:07.560",
+            "2025-06-01 11:19:41.510",
+            "2025-06-01 11:19:57.520",
+            "2025-06-01 11:20:24.550",
+            "2025-06-03 09:00:50.150",
+            "2025-06-03 09:06:26.810",
+            "2025-06-03 09:07:12.910",
+            "2025-06-03 09:08:16.300",
+            "2025-06-03 09:08:44.800"
+          ]
+        },
+        "geometry": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 50,
+          "sample_values": [
+            "POINT (34.93586425057537 32.106164016974155)",
+            "POINT (34.9698404935999 32.83044749993096)",
+            "POINT (35.008380667578 32.33661964011663)",
+            "POINT (35.00863382669362 32.336760438264726)",
+            "POINT (35.022343809609495 32.80061546004625)",
+            "POINT (35.05039930554306 32.80351846969037)",
+            "POINT (35.057415515600546 32.80486466802739)",
+            "POINT (35.07939148112846 32.644222007292)",
+            "POINT (35.07960580971943 32.64403725701626)",
+            "POINT (35.13524568409173 32.70124962159632)"
+          ]
+        }
+      },
+      "unique_drivers_in_sample": [
+        "35132102"
+      ],
+      "unique_driver_count_in_sample": 1,
+      "unique_vehicles_in_sample": [
+        "35132102"
+      ],
+      "unique_vehicle_count_in_sample": 1,
+      "timestamp_range": {
+        "min_ts": 1748762751,
+        "max_ts": 1749034528,
+        "min_datetime": "2025-06-01T07:25:51+00:00",
+        "max_datetime": "2025-06-04T10:55:28+00:00"
+      },
+      "scan_duration_ms": 315
+    },
+    {
+      "table_name": "FC_Vehicle_over_speeding_agg",
+      "item_count": 5431,
+      "table_size_bytes": 1253487,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 5431
+        }
+      ],
+      "sample_size": 50,
+      "attributes": {
+        "ts": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 1748930824.0,
+            "max": 1750150309.0,
+            "mean": 1749353220.1,
+            "median": 1749380577.5,
+            "stdev": 329190.4161
+          }
+        },
+        "Vehicle_ID": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "35132102"
+          ]
+        },
+        "score": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 100.0,
+            "max": 100.0,
+            "mean": 100.0,
+            "median": 100.0,
+            "stdev": 0.0
+          }
+        },
+        "avg_driver_score": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 68.0,
+            "max": 100.0,
+            "mean": 88.08,
+            "median": 86.0,
+            "stdev": 7.5264
+          }
+        },
+        "driver": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "35132102"
+          ]
+        },
+        "speed": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 65.0971235760402,
+            "max": 109.60118809060069,
+            "mean": 90.6584,
+            "median": 95.3993,
+            "stdev": 14.2597
+          }
+        },
+        "gps_ts": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 50,
+          "sample_values": [
+            "2025-06-03 09:07:04.900",
+            "2025-06-03 09:07:23.930",
+            "2025-06-03 11:01:50.890",
+            "2025-06-03 11:09:44.750",
+            "2025-06-03 12:18:23.580",
+            "2025-06-03 15:22:04.900",
+            "2025-06-03 16:26:06.910",
+            "2025-06-03 16:53:16.200",
+            "2025-06-03 16:53:17.200",
+            "2025-06-04 11:33:36.650"
+          ]
+        },
+        "lat": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 31.714821499999992,
+            "max": 33.017427999999995,
+            "mean": 32.7026,
+            "median": 32.7639,
+            "stdev": 0.2568
+          }
+        },
+        "long": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 34.905298,
+            "max": 35.9940925,
+            "mean": 35.17,
+            "median": 35.1185,
+            "stdev": 0.1929
+          }
+        },
+        "geometry": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 50,
+          "sample_values": [
+            "LINESTRING (191201.8639277449 663876.9378533771, 191217.701867492 663867.6900159782)",
+            "LINESTRING (195196.48312910704 652436.4830435113, 195218.1761369729 652455.615374536)",
+            "LINESTRING (195774.19318446598 652734.8616841626, 195755.71500284207 652715.3880670324)",
+            "LINESTRING (196652.55761719754 745045.7177148389, 196644.35287656917 745062.1502840649)",
+            "LINESTRING (196670.47092863155 745015.067205088, 196662.26689791624 745031.832466445)",
+            "LINESTRING (197819.54962205506 743249.3552422305, 197827.7585607561 743233.2564148182)",
+            "LINESTRING (198132.93647240402 748392.0364915971, 198114.96364300832 748394.2933057027)",
+            "LINESTRING (200673.44889073697 722661.421073573, 200693.3760229144 722674.9133315821)",
+            "LINESTRING (202772.53146181672 743917.065178392, 202754.24474157658 743905.229395054)",
+            "LINESTRING (203229.48712604964 717788.926750869, 203240.14414326244 717815.9686801201)"
+          ]
+        },
+        "drive_UUID": {
+          "type": "Decimal",
+          "present_count": 35,
+          "present_pct": 70.0,
+          "stats": {
+            "count": 35,
+            "min": 1.0,
+            "max": 21.0,
+            "mean": 9.6,
+            "median": 9.0,
+            "stdev": 5.5899
+          }
+        }
+      },
+      "unique_drivers_in_sample": [
+        "35132102"
+      ],
+      "unique_driver_count_in_sample": 1,
+      "unique_vehicles_in_sample": [
+        "35132102"
+      ],
+      "unique_vehicle_count_in_sample": 1,
+      "timestamp_range": {
+        "min_ts": 1748930824,
+        "max_ts": 1750150309,
+        "min_datetime": "2025-06-03T06:07:04+00:00",
+        "max_datetime": "2025-06-17T08:51:49+00:00"
+      },
+      "scan_duration_ms": 313
+    },
+    {
+      "table_name": "FC_Vehicle_stop_sign_agg",
+      "item_count": 122,
+      "table_size_bytes": 16980,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 122
+        }
+      ],
+      "sample_size": 50,
+      "attributes": {
+        "ts": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 1749470976.0,
+            "max": 1773061901.0,
+            "mean": 1760316008.38,
+            "median": 1759972942.0,
+            "stdev": 8184853.683
+          }
+        },
+        "drive_UUID": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 3.0,
+            "max": 30.0,
+            "mean": 9.12,
+            "median": 9.0,
+            "stdev": 4.9514
+          }
+        },
+        "Vehicle_ID": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 9,
+          "sample_values": [
+            "23889501",
+            "35132102",
+            "35144202",
+            "4309108",
+            "4309508",
+            "4309608",
+            "72828402",
+            "72841902",
+            "8675033"
+          ]
+        },
+        "total": {
+          "type": "NoneType",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 44,
+            "min": 1.0,
+            "max": 3.0,
+            "mean": 1.1818,
+            "median": 1.0,
+            "stdev": 0.4952
+          }
+        },
+        "avg_driver_score": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 54.0,
+            "max": 92.0,
+            "mean": 75.2,
+            "median": 75.5,
+            "stdev": 9.0981
+          }
+        },
+        "address": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 49,
+            "min": 4.0,
+            "max": 9779.0,
+            "mean": 1520.4898,
+            "median": 75.0,
+            "stdev": 2678.7168
+          },
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "אחד העם 51"
+          ]
+        },
+        "driver": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 18,
+          "sample_values": [
+            "23889501",
+            "311589",
+            "311650",
+            "322342",
+            "35132102",
+            "35144202",
+            "365048",
+            "382960",
+            "420010",
+            "4309508"
+          ]
+        },
+        "gps_ts": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 50,
+          "sample_values": [
+            "2025-06-09 15:09:36.620",
+            "2025-06-10 11:02:17.410",
+            "2025-06-10 13:58:43.400",
+            "2025-06-11 16:14:49.200",
+            "2025-06-12 10:11:19.870",
+            "2025-06-17 11:21:36.260",
+            "2025-06-17 14:47:21.880",
+            "2025-06-24 10:39:53",
+            "2025-06-25 17:37:39.130",
+            "2025-06-25 17:40:08.400"
+          ]
+        },
+        "lat": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 31.20751850071079,
+            "max": 33.17363900057167,
+            "mean": 32.5605,
+            "median": 32.692,
+            "stdev": 0.3777
+          }
+        },
+        "long": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 34.53406899945215,
+            "max": 35.712417499527135,
+            "mean": 35.1712,
+            "median": 35.2519,
+            "stdev": 0.2324
+          }
+        }
+      },
+      "unique_drivers_in_sample": [
+        "23889501",
+        "311589",
+        "311650",
+        "322342",
+        "35132102",
+        "35144202",
+        "365048",
+        "382960",
+        "420010",
+        "4309508",
+        "510245",
+        "651428",
+        "652887",
+        "656789",
+        "781583",
+        "818179",
+        "823472",
+        "838227"
+      ],
+      "unique_driver_count_in_sample": 18,
+      "unique_vehicles_in_sample": [
+        "23889501",
+        "35132102",
+        "35144202",
+        "4309108",
+        "4309508",
+        "4309608",
+        "72828402",
+        "72841902",
+        "8675033"
+      ],
+      "unique_vehicle_count_in_sample": 9,
+      "timestamp_range": {
+        "min_ts": 1749470976,
+        "max_ts": 1773061901,
+        "min_datetime": "2025-06-09T12:09:36+00:00",
+        "max_datetime": "2026-03-09T13:11:41+00:00"
+      },
+      "scan_duration_ms": 316
+    },
+    {
+      "table_name": "FC_Harsh_turn_maneuvers_agg",
+      "item_count": 13023,
+      "table_size_bytes": 3488265,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 13023
+        }
+      ],
+      "sample_size": 50,
+      "attributes": {
+        "ts": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 1748763746.0,
+            "max": 1753271784.0,
+            "mean": 1751906556.92,
+            "median": 1751960263.5,
+            "stdev": 1284331.1218
+          }
+        },
+        "event_type": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 2,
+          "sample_values": [
+            "harsh_left_turn",
+            "harsh_right_turn"
+          ]
+        },
+        "drive_UUID": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 1.0,
+            "max": 9.0,
+            "mean": 4.26,
+            "median": 3.5,
+            "stdev": 2.4645
+          }
+        },
+        "Vehicle_ID": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 2,
+          "sample_values": [
+            "35132102",
+            "4309508"
+          ]
+        },
+        "avg_driver_score": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 0.0,
+            "max": 89.0,
+            "mean": 72.9,
+            "median": 78.0,
+            "stdev": 22.86
+          }
+        },
+        "driver": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 2,
+          "sample_values": [
+            "35132102",
+            "781583"
+          ]
+        },
+        "speed": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 8.017350852897996,
+            "max": 21.790157899638206,
+            "mean": 10.152,
+            "median": 8.9077,
+            "stdev": 3.0288
+          }
+        },
+        "gps_ts": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 50,
+          "sample_values": [
+            "2025-06-01 10:42:26.600",
+            "2025-06-01 10:44:07.700",
+            "2025-06-22 17:13:27.310",
+            "2025-06-22 17:27:02.730",
+            "2025-06-22 17:31:13.140",
+            "2025-06-23 14:17:44.690",
+            "2025-06-25 17:57:26.410",
+            "2025-06-25 18:10:33.800",
+            "2025-06-25 18:17:24.480",
+            "2025-06-26 05:24:00.900"
+          ]
+        },
+        "lat": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 31.921927,
+            "max": 33.238058,
+            "mean": 32.7593,
+            "median": 32.9103,
+            "stdev": 0.3115
+          }
+        },
+        "long": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 34.839645,
+            "max": 35.656179,
+            "mean": 35.2304,
+            "median": 35.2707,
+            "stdev": 0.2064
+          }
+        },
+        "geometry": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 48,
+          "sample_values": [
+            "LINESTRING (184955.92071704485 647719.1538354877, 184964.3906831243 647706.7057541562)",
+            "LINESTRING (185841.5484170062 652333.3087965089, 185845.68271295272 652325.6438290135)",
+            "LINESTRING (190987.26204759473 655454.2029242328, 190987.80683069167 655446.2173589768)",
+            "LINESTRING (191094.15304891352 700835.7033701042, 191094.9303947587 700844.4620215605)",
+            "LINESTRING (191174.02024353202 701736.1824021298, 191172.11165669298 701726.5397408545)",
+            "LINESTRING (191174.5918522143 701738.7314230005, 191172.40260717168 701729.6440352207)",
+            "LINESTRING (191179.23049800206 701782.5226488028, 191189.01464323665 701782.7169391153)",
+            "LINESTRING (199360.96343364462 707825.2328212163, 199412.5996403498 707883.1287501197)",
+            "LINESTRING (199953.0031813627 707643.6354741175, 199946.15136664285 707649.5263315565)",
+            "LINESTRING (200819.33325436208 702299.2166538634, 200830.81291584362 702301.080619602)"
+          ]
+        },
+        "event_type.1": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 2,
+          "sample_values": [
+            "harsh_left_turn",
+            "harsh_right_turn"
+          ]
+        }
+      },
+      "unique_drivers_in_sample": [
+        "35132102",
+        "781583"
+      ],
+      "unique_driver_count_in_sample": 2,
+      "unique_vehicles_in_sample": [
+        "35132102",
+        "4309508"
+      ],
+      "unique_vehicle_count_in_sample": 2,
+      "timestamp_range": {
+        "min_ts": 1748763746,
+        "max_ts": 1753271784,
+        "min_datetime": "2025-06-01T07:42:26+00:00",
+        "max_datetime": "2025-07-23T11:56:24+00:00"
+      },
+      "scan_duration_ms": 325
+    },
+    {
+      "table_name": "FC_Line_passing_agg",
+      "item_count": 0,
+      "table_size_bytes": 0,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 0
+        }
+      ],
+      "sample_size": 0,
+      "attributes": {},
+      "unique_drivers_in_sample": [],
+      "unique_driver_count_in_sample": 0,
+      "unique_vehicles_in_sample": [],
+      "unique_vehicle_count_in_sample": 0,
+      "timestamp_range": {},
+      "scan_duration_ms": 308
+    },
+    {
+      "table_name": "FC_Vehicle_Curve_speeding_agg",
+      "item_count": 783,
+      "table_size_bytes": 105893,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 783
+        }
+      ],
+      "sample_size": 50,
+      "attributes": {
+        "ts": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 1763028819.0,
+            "max": 1763624684.0,
+            "mean": 1763418076.38,
+            "median": 1763462229.0,
+            "stdev": 156800.66
+          }
+        },
+        "drive_UUID": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 2.0,
+            "max": 8.0,
+            "mean": 4.16,
+            "median": 3.0,
+            "stdev": 2.3678
+          }
+        },
+        "Road": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 4.0,
+            "max": 721.0,
+            "mean": 205.72,
+            "median": 44.0,
+            "stdev": 306.8097
+          }
+        },
+        "Vehicle_ID": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 2,
+          "sample_values": [
+            "4309508",
+            "4309708"
+          ]
+        },
+        "total": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 5,
+            "min": 5.0,
+            "max": 65.0,
+            "mean": 24.8,
+            "median": 6.0,
+            "stdev": 27.7705
+          }
+        },
+        "avg_driver_score": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 48.0,
+            "max": 89.0,
+            "mean": 66.46,
+            "median": 67.0,
+            "stdev": 16.9094
+          }
+        },
+        "driver": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "781583"
+          ]
+        },
+        "gps_ts": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 50,
+          "sample_values": [
+            "2025-11-13 12:13:39.240",
+            "2025-11-16 05:45:41.210",
+            "2025-11-16 05:55:36.340",
+            "2025-11-16 05:55:37.340",
+            "2025-11-16 05:55:39.340",
+            "2025-11-16 05:56:00.390",
+            "2025-11-16 05:56:19.430",
+            "2025-11-16 05:57:00.480",
+            "2025-11-16 05:58:00.600",
+            "2025-11-16 05:58:38.680"
+          ]
+        },
+        "lat": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 31.567816500676017,
+            "max": 32.73597900058179,
+            "mean": 32.0349,
+            "median": 31.7891,
+            "stdev": 0.4372
+          }
+        },
+        "long": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 34.575884999477125,
+            "max": 35.036491999546584,
+            "mean": 34.8633,
+            "median": 34.9929,
+            "stdev": 0.1719
+          }
+        }
+      },
+      "unique_drivers_in_sample": [
+        "781583"
+      ],
+      "unique_driver_count_in_sample": 1,
+      "unique_vehicles_in_sample": [
+        "4309508",
+        "4309708"
+      ],
+      "unique_vehicle_count_in_sample": 2,
+      "timestamp_range": {
+        "min_ts": 1763028819,
+        "max_ts": 1763624684,
+        "min_datetime": "2025-11-13T10:13:39+00:00",
+        "max_datetime": "2025-11-20T07:44:44+00:00"
+      },
+      "scan_duration_ms": 312
+    },
+    {
+      "table_name": "FC_Vehicle_No_entry_Signs_violation_detection_agg",
+      "item_count": 2,
+      "table_size_bytes": 258,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 2
+        }
+      ],
+      "sample_size": 2,
+      "attributes": {
+        "ts": {
+          "type": "Decimal",
+          "present_count": 2,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 2,
+            "min": 1754198445.0,
+            "max": 1772432853.0,
+            "mean": 1763315649.0,
+            "median": 1763315649.0,
+            "stdev": 12893673.5477
+          }
+        },
+        "drive_UUID": {
+          "type": "Decimal",
+          "present_count": 2,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 2,
+            "min": 1.0,
+            "max": 6.0,
+            "mean": 3.5,
+            "median": 3.5,
+            "stdev": 3.5355
+          }
+        },
+        "Vehicle_ID": {
+          "type": "str",
+          "present_count": 2,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 2,
+          "sample_values": [
+            "35144202",
+            "4309508"
+          ]
+        },
+        "total": {
+          "type": "Decimal",
+          "present_count": 2,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 2,
+            "min": 1.0,
+            "max": 1.0,
+            "mean": 1.0,
+            "median": 1.0,
+            "stdev": 0.0
+          }
+        },
+        "avg_driver_score": {
+          "type": "Decimal",
+          "present_count": 2,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 2,
+            "min": 74.0,
+            "max": 79.0,
+            "mean": 76.5,
+            "median": 76.5,
+            "stdev": 3.5355
+          }
+        },
+        "driver": {
+          "type": "str",
+          "present_count": 2,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 2,
+          "sample_values": [
+            "420010",
+            "781583"
+          ]
+        },
+        "gps_ts": {
+          "type": "str",
+          "present_count": 2,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 2,
+          "sample_values": [
+            "2025-08-03 08:20:45.370",
+            "2026-03-02 08:27:33.930"
+          ]
+        },
+        "lat": {
+          "type": "Decimal",
+          "present_count": 2,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 2,
+            "min": 32.51579662480274,
+            "max": 32.81137894596341,
+            "mean": 32.6636,
+            "median": 32.6636,
+            "stdev": 0.209
+          }
+        },
+        "long": {
+          "type": "Decimal",
+          "present_count": 2,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 2,
+            "min": 35.003869023343256,
+            "max": 35.24718699104153,
+            "mean": 35.1255,
+            "median": 35.1255,
+            "stdev": 0.1721
+          }
+        }
+      },
+      "unique_drivers_in_sample": [
+        "420010",
+        "781583"
+      ],
+      "unique_driver_count_in_sample": 2,
+      "unique_vehicles_in_sample": [
+        "35144202",
+        "4309508"
+      ],
+      "unique_vehicle_count_in_sample": 2,
+      "timestamp_range": {
+        "min_ts": 1754198445,
+        "max_ts": 1772432853,
+        "min_datetime": "2025-08-03T05:20:45+00:00",
+        "max_datetime": "2026-03-02T06:27:33+00:00"
+      },
+      "scan_duration_ms": 310
+    },
+    {
+      "table_name": "FC_Vehicle_No_Left_Turn_violation_detection_agg",
+      "item_count": 0,
+      "table_size_bytes": 0,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 0
+        }
+      ],
+      "sample_size": 0,
+      "attributes": {},
+      "unique_drivers_in_sample": [],
+      "unique_driver_count_in_sample": 0,
+      "unique_vehicles_in_sample": [],
+      "unique_vehicle_count_in_sample": 0,
+      "timestamp_range": {},
+      "scan_duration_ms": 314
+    },
+    {
+      "table_name": "FC_Vehicle_No_Right_Turn_violation_detection_agg",
+      "item_count": 0,
+      "table_size_bytes": 0,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 0
+        }
+      ],
+      "sample_size": 0,
+      "attributes": {},
+      "unique_drivers_in_sample": [],
+      "unique_driver_count_in_sample": 0,
+      "unique_vehicles_in_sample": [],
+      "unique_vehicle_count_in_sample": 0,
+      "timestamp_range": {},
+      "scan_duration_ms": 306
+    },
+    {
+      "table_name": "FC_Vehicle_No_Left_UTurn_violation_detection_agg",
+      "item_count": 3,
+      "table_size_bytes": 330,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 0
+        }
+      ],
+      "sample_size": 3,
+      "attributes": {
+        "ts": {
+          "type": "Decimal",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 3,
+            "min": 1735467436.0,
+            "max": 1735467436.0,
+            "mean": 1735467436.0,
+            "median": 1735467436.0,
+            "stdev": 0.0
+          }
+        },
+        "Vehicle_ID": {
+          "type": "Decimal",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 3,
+            "min": 35132102.0,
+            "max": 72841902.0,
+            "mean": 60267468.6667,
+            "median": 72828402.0,
+            "stdev": 21767867.1133
+          }
+        },
+        "avg_driver_score": {
+          "type": "Decimal",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 3,
+            "min": 83.0,
+            "max": 85.0,
+            "mean": 83.6667,
+            "median": 83.0,
+            "stdev": 1.1547
+          }
+        },
+        "driver": {
+          "type": "str",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 3,
+          "sample_values": [
+            "35132102",
+            "72828402",
+            "72841902"
+          ]
+        },
+        "gps_ts": {
+          "type": "str",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "2024-12-29 12:17:16.300"
+          ]
+        },
+        "lat": {
+          "type": "Decimal",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 3,
+            "min": 32.176166345870065,
+            "max": 32.176166345870065,
+            "mean": 32.1762,
+            "median": 32.1762,
+            "stdev": 0.0
+          }
+        },
+        "long": {
+          "type": "Decimal",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 3,
+            "min": 34.89051414153232,
+            "max": 34.89051414153232,
+            "mean": 34.8905,
+            "median": 34.8905,
+            "stdev": 0.0
+          }
+        }
+      },
+      "unique_drivers_in_sample": [
+        "35132102",
+        "72828402",
+        "72841902"
+      ],
+      "unique_driver_count_in_sample": 3,
+      "unique_vehicles_in_sample": [],
+      "unique_vehicle_count_in_sample": 0,
+      "timestamp_range": {
+        "min_ts": 1735467436,
+        "max_ts": 1735467436,
+        "min_datetime": "2024-12-29T10:17:16+00:00",
+        "max_datetime": "2024-12-29T10:17:16+00:00"
+      },
+      "scan_duration_ms": 346
+    },
+    {
+      "table_name": "FC_Vehicle_No_Right_UTurn_violation_detection_agg",
+      "item_count": 3,
+      "table_size_bytes": 327,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "Vehicle_ID": "S",
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [
+        {
+          "name": "Vehicle_ID-ts-index",
+          "key_schema": [
+            {
+              "name": "Vehicle_ID",
+              "type": "HASH"
+            },
+            {
+              "name": "ts",
+              "type": "RANGE"
+            }
+          ],
+          "item_count": 0
+        }
+      ],
+      "sample_size": 3,
+      "attributes": {
+        "ts": {
+          "type": "Decimal",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 3,
+            "min": 1735467434.0,
+            "max": 1735467434.0,
+            "mean": 1735467434.0,
+            "median": 1735467434.0,
+            "stdev": 0.0
+          }
+        },
+        "Vehicle_ID": {
+          "type": "Decimal",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 3,
+            "min": 35132102.0,
+            "max": 72841902.0,
+            "mean": 60267468.6667,
+            "median": 72828402.0,
+            "stdev": 21767867.1133
+          }
+        },
+        "avg_driver_score": {
+          "type": "Decimal",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 3,
+            "min": 83.0,
+            "max": 85.0,
+            "mean": 83.6667,
+            "median": 83.0,
+            "stdev": 1.1547
+          }
+        },
+        "driver": {
+          "type": "str",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 3,
+          "sample_values": [
+            "35132102",
+            "72828402",
+            "72841902"
+          ]
+        },
+        "gps_ts": {
+          "type": "str",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "2024-12-29 12:17:14.300"
+          ]
+        },
+        "lat": {
+          "type": "Decimal",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 3,
+            "min": 32.16940757708173,
+            "max": 32.16940757708173,
+            "mean": 32.1694,
+            "median": 32.1694,
+            "stdev": 0.0
+          }
+        },
+        "long": {
+          "type": "Decimal",
+          "present_count": 3,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 3,
+            "min": 34.91284175508385,
+            "max": 34.91284175508385,
+            "mean": 34.9128,
+            "median": 34.9128,
+            "stdev": 0.0
+          }
+        }
+      },
+      "unique_drivers_in_sample": [
+        "35132102",
+        "72828402",
+        "72841902"
+      ],
+      "unique_driver_count_in_sample": 3,
+      "unique_vehicles_in_sample": [],
+      "unique_vehicle_count_in_sample": 0,
+      "timestamp_range": {
+        "min_ts": 1735467434,
+        "max_ts": 1735467434,
+        "min_datetime": "2024-12-29T10:17:14+00:00",
+        "max_datetime": "2024-12-29T10:17:14+00:00"
+      },
+      "scan_duration_ms": 313
+    },
+    {
+      "table_name": "FC_Harsh_braking_agg",
+      "item_count": 454,
+      "table_size_bytes": 88609,
+      "key_schema": [
+        {
+          "name": "driver",
+          "type": "HASH"
+        },
+        {
+          "name": "ts",
+          "type": "RANGE"
+        }
+      ],
+      "attribute_definitions": {
+        "driver": "S",
+        "ts": "N"
+      },
+      "global_secondary_indexes": [],
+      "sample_size": 50,
+      "attributes": {
+        "ts": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 1768370985.0,
+            "max": 1770633844.0,
+            "mean": 1769608861.58,
+            "median": 1769665190.5,
+            "stdev": 706336.5931
+          }
+        },
+        "event_type": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "harsh_braking"
+          ]
+        },
+        "drive_UUID": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 2.0,
+            "max": 19.0,
+            "mean": 7.74,
+            "median": 7.0,
+            "stdev": 4.0598
+          }
+        },
+        "Vehicle_ID": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "4309508"
+          ]
+        },
+        "avg_driver_score": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 50.0,
+            "max": 100.0,
+            "mean": 78.3,
+            "median": 78.0,
+            "stdev": 12.6253
+          }
+        },
+        "driver": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 1,
+          "sample_values": [
+            "781583"
+          ]
+        },
+        "gps_ts": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 50,
+          "sample_values": [
+            "2026-01-14 08:09:45.025",
+            "2026-01-15 08:49:17.069",
+            "2026-01-15 08:53:50.024",
+            "2026-01-15 10:42:45.062",
+            "2026-01-15 11:57:37.082",
+            "2026-01-19 09:38:35.058",
+            "2026-01-19 11:29:12.092",
+            "2026-01-20 05:44:50.053",
+            "2026-01-20 07:27:52.008",
+            "2026-01-20 10:27:02.069"
+          ]
+        },
+        "lat": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 31.226299,
+            "max": 32.953175,
+            "mean": 32.0561,
+            "median": 31.9669,
+            "stdev": 0.3325
+          }
+        },
+        "speed_drop_kmh": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 5.057478450495061,
+            "max": 20.51929796489837,
+            "mean": 9.7626,
+            "median": 8.9139,
+            "stdev": 3.844
+          }
+        },
+        "long": {
+          "type": "Decimal",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "stats": {
+            "count": 50,
+            "min": 34.798103,
+            "max": 35.214209,
+            "mean": 34.9351,
+            "median": 34.9131,
+            "stdev": 0.0983
+          }
+        },
+        "geometry": {
+          "type": "str",
+          "present_count": 50,
+          "present_pct": 100.0,
+          "unique_count_in_sample": 50,
+          "sample_values": [
+            "POINT (34.798103 31.228834)",
+            "POINT (34.809052 32.017803)",
+            "POINT (34.814171 32.010589)",
+            "POINT (34.82157 32.001066)",
+            "POINT (34.827907 31.226299)",
+            "POINT (34.829726 31.989832)",
+            "POINT (34.836528 31.921309)",
+            "POINT (34.839689 31.974987)",
+            "POINT (34.841119 32.068926)",
+            "POINT (34.84329 31.969707)"
+          ]
+        }
+      },
+      "unique_drivers_in_sample": [
+        "781583"
+      ],
+      "unique_driver_count_in_sample": 1,
+      "unique_vehicles_in_sample": [
+        "4309508"
+      ],
+      "unique_vehicle_count_in_sample": 1,
+      "timestamp_range": {
+        "min_ts": 1768370985,
+        "max_ts": 1770633844,
+        "min_datetime": "2026-01-14T06:09:45+00:00",
+        "max_datetime": "2026-02-09T10:44:04+00:00"
+      },
+      "scan_duration_ms": 314
+    }
+  ]
+}

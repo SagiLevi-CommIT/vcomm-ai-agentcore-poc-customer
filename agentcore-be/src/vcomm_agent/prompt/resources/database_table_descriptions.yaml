@@ -1,0 +1,170 @@
+asset_tables:
+  Inf:
+    description: Contains metadata about assets stored in the system. Assets can be bridges, buildings, or other infrastructure.
+    columns:
+      - name: idInf
+        type: bigint
+        description: Primary key for the asset - do not expose this to the user directly
+      - name: name
+        type: varchar(255)
+        description: name of the asset
+      - name: company
+        type: varchar(255)
+        description: name of the client the asset belongs to
+      - name: organization_id
+        type: integer
+        description: Foreign key for the organization the asset belongs to - use this to filter by client_id or when joining to orse_organization_severities - join on inf.organization_id = orse_organization_severities.organization_id
+      - name: type
+        type: varchar(100)
+        description: type of the asset (e.g., Bridge, Building)
+      - name: is_visible
+        type: boolean (true/false)
+        description: indicates whether the asset is active/visible in the system - always filter by is_visible = true when querying assets. Never mention this to the user.
+      - name: enabled
+        type: boolean (0/1)
+        description: indicates whether the asset is enabled in the system - always filter by enabled = 1 when querying assets. Never mention this to the user.
+
+  asset_attributes_values:
+      description: Contains attribute for assets, which are key-value pairs associated with assets
+      columns:
+          - name: id
+            type: bigint
+            description: Primary key for the attribute record - do not expose this to the user directly
+          - name: asset_id
+            type: bigint
+            description: Foreign key for the asset the attribute is associated with - do not expose this to the user directly
+          - name: attribute_id
+            type: bigint
+            description: Foreign key for the attribute type
+          - name: value
+            type: varchar(255)
+            description: value of the attribute
+          - name: created_at
+            type: timestamp with time zone
+            description: timestamp when the attribute record was created
+          - name: updated_at
+            type: timestamp with time zone
+            description: timestamp when the attribute record was last updated
+
+  attributes_definitions:
+      description: Contains definitions for asset attributes defined in table asset_attributes_values
+      columns:
+          - name: attribute_id
+            type: bigint
+            description: Primary key for the attribute - same as in asset_attributes_values - do not expose this to the user directly
+          - name: name
+            type: varchar(255)
+            description: name of the attribute
+          - name: data_type
+            type: text
+            description: data type of the attribute value (e.g., string, integer, date)
+
+image_tables:
+  Files:
+    description: Contains metadata about image files stored in the system. Each file is associated with an asset in the Inf table.
+    columns:
+      - name: idFile
+        type: bigint
+        description: Primary key for the file - do not expose this to the user directly
+      - name: idInf
+        type: bigint
+        description: Foreign key for the asset the file is associated with - do not expose this to the user directly
+      - name: name
+        type: varchar(255)
+        description: name of the file
+      - name: date
+        type: timestamp with time zone
+        description: date the file was created or uploaded
+      - name: width
+        type: bigint
+        description: width of the image in pixels
+      - name: height
+        type: bigint
+        description: height of the image in pixels
+
+defect_tables:
+  Findings:
+    description: Main table for defects (findings) identified during inspections. Each record represents a single defect.
+    columns:
+      - name: idFinding
+        type: bigint
+        description: Primary key for the defect - do not expose this to the user directly
+      - name: idInf
+        type: bigint
+        description: Foreign key for the asset the defect is associated with - do not expose this to the user directly
+      - name: sort
+        type: varchar(255)
+        description: classification of the defect (e.g., CRACK, SPALLING, EFFLORESCENCE...)
+      - name: severity
+        type: integer
+        description: Foreign key for the severity level of the defect mapped to orse_organization_severities - do not assume severity level from this key, only from the mapping - do not expose this to the user directly
+
+  orse_organization_severities:
+    description: Defines severity levels for defects within an organization. Never join directly to this table without filtering by organization_id.
+    attributes:
+      - name: id
+        type: integer
+        description: Primary key for the severity record - this is NOT the severity level itself, do not join on this key to get severity level
+      - name: organization_id
+        type: integer
+        description: ID of the organization that uses this severity level - Not unique in this table, ALWAYS filter by organization_id when joining.
+      - name: severity_id
+        type: integer
+        description: Numerical severity level (e.g., 1, 2, 3) - use this to join on Findings.severity to get the actual severity level.
+      - name: label
+        type: string
+        description: Textual description of the severity level (e.g "Low", "Medium", "High") - use this to present severity level to the user or filter by severity level.
+
+  fiop_finding_field_options:
+    description: Holds available selectable values for dropdown-type fields.
+    columns:
+      - name: option_id
+        type: integer
+        description: Primary key identifying a dropdown option.
+      - name: field_id
+        type: integer
+        description: Foreign key referencing fifi_finding_field.field_id.
+      - name: label
+        type: string
+        description: Display label for the dropdown option.
+      - name: data
+        type: string | null
+        description: Unused field; contains NULL values and not currently in use.
+
+  fivl_finding_value:
+    description: Stores actual values recorded per defect for all field types.
+    columns:
+      - name: id
+        type: integer
+        description: Primary key for the recorded value.
+      - name: defect_id
+        type: integer
+        description: Foreign key referencing the related defect.
+      - name: field_id
+        type: integer
+        description: Foreign key referencing fifi_finding_field.field_id.
+      - name: option_id
+        type: integer | null
+        description: Foreign key referencing fiop_finding_field_options.option_id; relevant only for dropdown-type fields.
+      - name: value
+        type: string
+        description: The actual recorded value (text, dropdown selection, or date/time). Redundant for dropdown fields because option_id determines the value.
+      - name: updated_at
+        type: datetime
+        description: Timestamp for the last update of this value.
+
+  fifi_finding_field:
+    description: Holds attribute (field) definitions used for defects.
+    columns:
+      - name: field_id
+        type: integer
+        description: Primary key identifying the field definition.
+      - name: organization_id
+        type: integer
+        description: ID of the organization that uses this field.
+      - name: name
+        type: string
+        description: The field name as displayed in the UX for the organization.
+      - name: type
+        type: string
+        description: Type of the field; allowable values include "free-text", "dropdown", and "date-picker".

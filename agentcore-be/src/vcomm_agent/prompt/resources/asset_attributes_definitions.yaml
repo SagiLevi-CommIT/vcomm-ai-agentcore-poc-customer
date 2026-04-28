@@ -1,0 +1,52 @@
+- name: changes
+  type: boolean
+  description: Indicates whether the bridge has undergone structural or geometric modifications since construction or the last inspection (true = yes, false = no).
+
+- name: condition
+  type: integer
+  description: Overall bridge condition rating summarizing structural and functional state, typically derived from component ratings (e.g., 0–9 scale). Also known as total/overall NBI rating.
+
+- name: deck_rating
+  type: float
+  description: Condition rating of the bridge deck surface (typically 0–9 scale). Also known as NBI deck rating.
+
+- name: image_date
+  type: date
+  description: Date when the most recent bridge image was captured.
+
+- name: repair_priority
+  type: integer
+  description: A numeric index indicating the urgency or priority level for required maintenance or repairs 0-100, with lower values indicating greater urgency.
+
+- name: report_date
+  type: date
+  description: Date when the bridge inspection report was generated.
+
+- name: report_url
+  type: text
+  description: URL link to the full bridge inspection report.
+
+- name: safety_flag
+  type: boolean
+  description: Indicates whether safety-critical concerns were identified during inspection (true = safety concerns present).
+
+- name: scour_flag
+  type: boolean
+  description: Indicates presence of scour concerns or active erosion around the bridge (true = scour concerns present).
+
+- name: substructure_rating
+  type: float
+  description: Condition rating of the bridge substructure (piers, abutments, foundations; typically 0–9 scale). Also known as NBI substructure rating.
+
+- name: superstructure_rating
+  type: float
+  description: Condition rating of the bridge superstructure (beams, girders, trusses; typically 0–9 scale). Also known as NBI superstructure rating.
+
+- name: year_built
+  type: integer
+  description: Year when the bridge was originally constructed.
+
+- name: year_reconstructed
+  type: integer
+  description: Year when the bridge underwent its most recent major reconstruction or rehabilitation.
+

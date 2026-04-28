@@ -1,0 +1,403 @@
+version: '1.0'
+source_csv: driver_code_name_map.csv
+drivers:
+- code: '510245'
+  name_he: לב טרוגלוסקי
+  region: north
+  raw: צפון לב טרוגלוסקי
+- code: '838227'
+  name_he: אבשלום אדיב
+  region: north
+  raw: צפון אבשלום אדיב
+- code: '823458'
+  name_he: פארס איברהים
+  region: north
+  raw: צפון פארס איברהים
+- code: '258865'
+  name_he: יואב שניאור
+  region: north
+  raw: צפון יואב שניאור
+- code: '559576'
+  name_he: סמי קינדה
+  region: center
+  raw: מרכז סמי קינדה
+- code: '770605'
+  name_he: אילה ספיר
+  region: center
+  raw: מרכז אילה ספיר
+- code: '587935'
+  name_he: אביגדור יצחק
+  region: center
+  raw: מרכז אביגדור יצחק
+- code: '823684'
+  name_he: אביגדור יצחק
+  region: center
+  raw: מרכז אביגדור יצחק
+- code: '823472'
+  name_he: אחמד סועד
+  region: north
+  raw: צפון אחמד סועד
+- code: '259678'
+  name_he: סאלמן סאבח
+  region: north
+  raw: צפון סאלמן סאבח
+- code: '839820'
+  name_he: דימה קנסביץ
+  region: north
+  raw: צפון דימה קנסביץ
+- code: '781583'
+  name_he: ולרי דוידוב
+  region: tzrifin
+  raw: צריפין ולרי דוידוב
+- code: '651428'
+  name_he: נסים אלכרם
+  region: tzrifin
+  raw: צריפין נסים אלכרם
+- code: '708609'
+  name_he: קאסם סועאד
+  region: north
+  raw: צפון קאסם סועאד
+- code: '655966'
+  name_he: אמיר בן חמו
+  region: unknown
+  raw: אמיר בן חמו
+- code: '827353'
+  name_he: יעקב אליאס
+  region: garage
+  raw: מכונאי יעקב אליאס
+- code: '838250'
+  name_he: אלכס דרסוילדזה.
+  region: north
+  raw: צפון אלכס דרסוילדזה.
+- code: '252493'
+  name_he: טהא אבו ריאש
+  region: tzrifin
+  raw: צריפין טהא אבו ריאש
+- code: '839907'
+  name_he: יצחק אלוני
+  region: tzrifin
+  raw: צריפין יצחק אלוני
+- code: '652890'
+  name_he: טארק חבקה
+  region: north
+  raw: צפון טארק חבקה
+- code: '652888'
+  name_he: איברהים סועד
+  region: north
+  raw: צפון איברהים סועד
+- code: '722239'
+  name_he: מאיר בהודנה
+  region: north
+  raw: צפון מאיר בהודנה
+- code: '17249'
+  name_he: וולו אשדוד
+  region: garage
+  raw: מוסך וולו אשדוד
+- code: '75001'
+  name_he: 3 בוחן
+  region: garage
+  raw: וולו אשדוד 3 בוחן
+- code: '818179'
+  name_he: בוריס קוזיונוב
+  region: tzrifin
+  raw: צריפין בוריס קוזיונוב
+- code: '248021'
+  name_he: איברהים סועד 2
+  region: north
+  raw: צפון איברהים סועד 2
+- code: '17254'
+  name_he: אשדוד וולו
+  region: garage
+  raw: מוסך אשדוד וולו
+- code: '770603'
+  name_he: איגור בולטוב
+  region: center
+  raw: מרכז איגור בולטוב
+- code: '838226'
+  name_he: אלכס וינסבלנד
+  region: north
+  raw: צפון אלכס וינסבלנד
+- code: '741410'
+  name_he: אולג דוברבסקי
+  region: north
+  raw: צפון אולג דוברבסקי
+- code: '315566'
+  name_he: נהג לילה מרכז
+  region: unknown
+  raw: נהג לילה מרכז
+- code: '271126'
+  name_he: driver 271126
+  region: placeholder
+  raw: driver 271126
+- code: '311906'
+  name_he: driver 311906
+  region: placeholder
+  raw: driver 311906
+- code: '322342'
+  name_he: נהג 322342
+  region: placeholder
+  raw: נהג 322342
+- code: '807771'
+  name_he: נהג 807771
+  region: placeholder
+  raw: נהג 807771
+- code: '838249'
+  name_he: אברהם פאסה
+  region: north
+  raw: צפון אברהם פאסה
+- code: '661814'
+  name_he: שלומי כהן
+  region: tzrifin
+  raw: צריפין שלומי כהן
+- code: '652932'
+  name_he: תמיר פטל
+  region: tzrifin
+  raw: צריפין תמיר פטל
+- code: '518522'
+  name_he: נהג 518522
+  region: placeholder
+  raw: נהג 518522
+- code: '490018'
+  name_he: נהג 490018
+  region: placeholder
+  raw: נהג 490018
+- code: '247396'
+  name_he: דניס קידקין
+  region: tzrifin
+  raw: צריפין דניס קידקין
+- code: '490013'
+  name_he: אביב בלאי
+  region: north
+  raw: צפון אביב בלאי
+- code: '499337'
+  name_he: נהג 499337
+  region: placeholder
+  raw: נהג 499337
+- code: '823676'
+  name_he: אורי אופיר
+  region: center
+  raw: מרכז אורי אופיר
+- code: '734709'
+  name_he: דוד שרפי
+  region: center
+  raw: מרכז דוד שרפי
+- code: '15695'
+  name_he: בוחן וולו אשדוד מוסך
+  region: unknown
+  raw: בוחן וולו אשדוד מוסך
+- code: '849137'
+  name_he: בועז כהן
+  region: tzrifin
+  raw: צריפין בועז כהן
+- code: '311650'
+  name_he: driver 311650
+  region: placeholder
+  raw: driver 311650
+- code: '879895'
+  name_he: בוחן מוסך וולו מוסך וולו אשדוד
+  region: unknown
+  raw: בוחן מוסך וולו מוסך וולו אשדוד
+- code: '656815'
+  name_he: שלומי אביטן
+  region: tzrifin
+  raw: צריפין שלומי אביטן
+- code: '277005'
+  name_he: מתן עזרה
+  region: tzrifin
+  raw: צריפין מתן עזרה
+- code: '656994'
+  name_he: חזי סלומון
+  region: south
+  raw: דרום חזי סלומון
+- code: '264385'
+  name_he: שאפי חמודי
+  region: north
+  raw: צפון שאפי חמודי
+- code: '536981'
+  name_he: אטאל ביטווה
+  region: south
+  raw: דרום אטאל ביטווה
+- code: '176603'
+  name_he: ניר יעקבלב
+  region: north
+  raw: צפון ניר יעקבלב
+- code: '849374'
+  name_he: מקסים סולימה
+  region: south
+  raw: דרום מקסים סולימה
+- code: '652887'
+  name_he: קוצאי מברכה
+  region: north
+  raw: צפון קוצאי מברכה
+- code: '679995'
+  name_he: אלכס בוגדן
+  region: center
+  raw: מרכז אלכס בוגדן
+- code: '770611'
+  name_he: אלון מרדכייב
+  region: center
+  raw: מרכז אלון מרדכייב
+- code: '656812'
+  name_he: נתן אדנה
+  region: tzrifin
+  raw: צריפין נתן אדנה
+- code: '656789'
+  name_he: מיכאל גרוסמן
+  region: south
+  raw: דרום מיכאל גרוסמן
+- code: '582517'
+  name_he: דודי יפרח מרכבים
+  region: unknown
+  raw: דודי יפרח מרכבים
+- code: '726766'
+  name_he: שון אושרנקו
+  region: south
+  raw: דרום שון אושרנקו
+- code: '113052'
+  name_he: בני מניין
+  region: north
+  raw: צפון בני מניין
+- code: '844403'
+  name_he: יאיר מירונצוק
+  region: south
+  raw: דרום יאיר מירונצוק
+- code: '843890'
+  name_he: יננך ביטאווה
+  region: south
+  raw: דרום יננך ביטאווה
+- code: '311589'
+  name_he: יעקב בן שבת
+  region: south
+  raw: דרום יעקב בן שבת
+- code: '90461'
+  name_he: נהג 90461
+  region: placeholder
+  raw: נהג 90461
+- code: '537063'
+  name_he: יחזקל אוטבסקי
+  region: south
+  raw: דרום יחזקל אוטבסקי
+- code: '17476'
+  name_he: '2'
+  region: garage
+  raw: וולו אשדוד 2
+- code: '476404'
+  name_he: driver 476404
+  region: placeholder
+  raw: driver 476404
+- code: '679993'
+  name_he: איגור בולטוב
+  region: center
+  raw: מרכז איגור בולטוב
+- code: '826212'
+  name_he: אופק סיבהט
+  region: south
+  raw: דרום אופק סיבהט
+- code: '254331'
+  name_he: אסף עודד
+  region: external
+  raw: אדלמן אסף עודד
+- code: '420080'
+  name_he: driver 420080
+  region: placeholder
+  raw: driver 420080
+- code: '741412'
+  name_he: אנטולי ברדוסקי
+  region: north
+  raw: צפון אנטולי ברדוסקי
+- code: '741408'
+  name_he: רוברט איסחקוב
+  region: unknown
+  raw: רוברט איסחקוב
+- code: '652179'
+  name_he: איליה ספיר
+  region: center
+  raw: מרכז איליה ספיר
+- code: '304380'
+  name_he: מאור טביבי
+  region: south
+  raw: דרום מאור טביבי
+- code: '537064'
+  name_he: רפאל איפרימוב
+  region: heavy
+  raw: כבדה רפאל איפרימוב
+- code: '844400'
+  name_he: דניאל דמקה
+  region: south
+  raw: דרום דניאל דמקה
+- code: '420010'
+  name_he: נהג 420010
+  region: placeholder
+  raw: נהג 420010
+- code: '831205'
+  name_he: אברהם סירק
+  region: south
+  raw: דרום אברהם סירק
+- code: '1122'
+  name_he: נהג 1122
+  region: placeholder
+  raw: נהג 1122
+- code: '849372'
+  name_he: יוני טריקו
+  region: heavy
+  raw: כבדה יוני טריקו
+- code: '450190'
+  name_he: נתנאל בינסאי
+  region: heavy
+  raw: כבדה נתנאל בינסאי
+- code: '722359'
+  name_he: מקסים שפרליניג
+  region: south
+  raw: דרום מקסים שפרליניג
+- code: '382960'
+  name_he: אבשלום אדיב
+  region: north
+  raw: צפון אבשלום אדיב
+- code: '741650'
+  name_he: מישל סרומנט
+  region: south
+  raw: דרום מישל סרומנט
+- code: '824224'
+  name_he: driver 824224
+  region: placeholder
+  raw: driver 824224
+- code: '832161'
+  name_he: רמי מכונאי
+  region: unknown
+  raw: רמי מכונאי
+- code: '444582'
+  name_he: עמית שיטרית
+  region: tzrifin
+  raw: צריפין עמית שיטרית
+- code: '365048'
+  name_he: הודיה באשרי
+  region: north
+  raw: צפון הודיה באשרי
+- code: '313173'
+  name_he: נהג צפון אנטולי ברדוסקי
+  region: unknown
+  raw: נהג צפון אנטולי ברדוסקי
+- code: '306248'
+  name_he: מוחמד סועאד
+  region: north
+  raw: צפון מוחמד סועאד
+- code: '683884'
+  name_he: ארז פנקר
+  region: tzrifin
+  raw: צריפין ארז פנקר
+- code: '329824'
+  name_he: גרנות
+  region: garage
+  raw: מוסך גרנות
+- code: '574429'
+  name_he: יאיר טורניה
+  region: heavy
+  raw: כבדה יאיר טורניה
+- code: '248428'
+  name_he: driver 248428
+  region: placeholder
+  raw: driver 248428
+- code: '670652'
+  name_he: driver 670652
+  region: placeholder
+  raw: driver 670652
