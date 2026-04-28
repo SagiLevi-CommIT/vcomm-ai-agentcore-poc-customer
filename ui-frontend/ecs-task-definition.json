@@ -32,7 +32,7 @@
         },
         {
           "name": "AGENTCORE_RUNTIME_ARN",
-          "value": ""
+          "value": "arn:aws:bedrock-agentcore:us-east-1:610019588209:runtime/VcommPocBackendRuntime-9c49ytHyZ5"
         },
         {
           "name": "AWS_DEFAULT_REGION",
