@@ -166,6 +166,7 @@ Resources:
                   - bedrock-agentcore:ListAgentRuntimeVersions
                   - bedrock-agentcore:*
                   - iam:PassRole
+                  - iam:CreateServiceLinkedRole
                 Resource: '*'
       Tags:
         - Key: Name
