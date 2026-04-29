@@ -96,7 +96,7 @@ All four are documented below.
               │     Used for fast per-driver lookups
               │
               └─► Athena + Glue + S3 (us-east-1)
-                    S3:    s3://vcomm-poc-analytics-095128162384/
+                    S3:    s3://vcomm-poc-analytics-610019588209/
                     Glue:  database "vcomm_analytics"
                     Workgroup: "vcomm-analytics"
                     Used for fleet-wide aggregations (faster than DDB scans)
@@ -106,7 +106,7 @@ Two AWS accounts are involved:
 
 | Account ID      | Role                                   |
 |-----------------|----------------------------------------|
-| `095128162384`  | **Application account** — runs ECS, AgentCore, Athena, ECR, S3, Secrets Manager |
+| `610019588209`  | **Application account** — runs ECS, AgentCore, Athena, ECR, S3, Secrets Manager |
 | `610019588209`  | **Data account** — owns the raw DynamoDB tables. Read-only role assumed by the app account |
 
 Three AWS regions are involved:
@@ -216,7 +216,7 @@ AWS access. Read this section even if you think you have it.
 
 ### 4.1 What you need from your AWS administrator
 
-Ask your AWS admin (or whoever owns the AWS account `095128162384`) for
+Ask your AWS admin (or whoever owns the AWS account `610019588209`) for
 one of these two access methods. **AWS SSO is preferred**; access keys
 are the fallback if your organization does not use SSO.
 
@@ -226,7 +226,7 @@ You need:
 
 - **SSO start URL** — looks like `https://your-org.awsapps.com/start`
 - **SSO region** — usually `us-east-1` or `us-east-1`
-- **Account ID** — `095128162384` (the application account)
+- **Account ID** — `610019588209` (the application account)
 - **Permission set name** — for example `corp-ai-sandbox-devops` or
   `vcomm-developer`
 
@@ -318,7 +318,7 @@ The wizard will ask for:
 
 - SSO start URL → paste what your admin gave you
 - SSO region → e.g. `us-east-1`
-- Account ID → `095128162384`
+- Account ID → `610019588209`
 - Role name → e.g. `corp-ai-sandbox-devops`
 - Default region → `us-east-1`
 - Default output format → `json`
@@ -719,7 +719,7 @@ You can override which runtime it talks to:
 
 ```bash
 # Mac/Linux
-export AGENTCORE_RUNTIME_ARN="arn:aws:bedrock-agentcore:us-east-1:095128162384:runtime/..."
+export AGENTCORE_RUNTIME_ARN="arn:aws:bedrock-agentcore:us-east-1:610019588209:runtime/..."
 export AWS_DEFAULT_REGION="us-east-1"
 
 # Windows PowerShell
@@ -885,7 +885,7 @@ DynamoDB. Or skip DynamoDB entirely (Approach C below).
 In the **client's account**, create an IAM role:
 
 - Name: `role-<client>-dynamodb-cross-account-read`
-- Trust policy: principal is `arn:aws:iam::095128162384:root` (your app
+- Trust policy: principal is `arn:aws:iam::610019588209:root` (your app
   account)
 - Permissions: `dynamodb:Query`, `dynamodb:Scan`,
   `dynamodb:DescribeTable`, `dynamodb:BatchGetItem` on the client's
@@ -903,19 +903,19 @@ This is the script that already exists for the current customer:
 # 1. One-time full export (NDJSON)
 python scripts/export_to_s3.py \
     --tables violation \
-    --bucket vcomm-poc-analytics-095128162384 \
+    --bucket vcomm-poc-analytics-610019588209 \
     --prefix tenant-acme/
 
 # Use --parallel for the big drive_agg table:
 python scripts/export_to_s3.py \
     --tables drive_agg \
     --parallel \
-    --bucket vcomm-poc-analytics-095128162384 \
+    --bucket vcomm-poc-analytics-610019588209 \
     --prefix tenant-acme/
 
 # 2. Convert to partitioned Parquet (much smaller, much faster to query)
 python scripts/convert_to_parquet.py \
-    --bucket vcomm-poc-analytics-095128162384 \
+    --bucket vcomm-poc-analytics-610019588209 \
     --prefix tenant-acme/ \
     --partition-by year_month
 ```
@@ -996,18 +996,18 @@ update is enough.
 # 1. Log Docker into the application account ECR
 aws ecr get-login-password --region us-east-1 --profile vcomm | \
   docker login --username AWS --password-stdin \
-  095128162384.dkr.ecr.us-east-1.amazonaws.com
+  610019588209.dkr.ecr.us-east-1.amazonaws.com
 
 # 2. Build ARM64 image (REQUIRED — AgentCore is ARM-only)
 cd agentcore-be
 docker build --platform linux/arm64 \
-  -t 095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:latest .
+  -t 610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:latest .
 
 # 3. Push
-docker push 095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:latest
+docker push 610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:latest
 
 # 4. Update the runtime in AWS Console:
-#    Bedrock → AgentCore → Runtimes → VcommPocBackendRuntime-MT7IeO8GKG
+#    Bedrock → AgentCore → Runtimes → VcommPocBackendRuntime-9c49ytHyZ5
 #    → Update runtime → Save. The new image is pulled on the next call.
 ```
 
@@ -1016,8 +1016,8 @@ docker push 095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:latest
 ```bash
 cd ui-frontend
 
-docker build -t 095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:latest .
-docker push 095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:latest
+docker build -t 610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:latest .
+docker push 610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:latest
 
 # Force ECS to pull the new image:
 aws ecs update-service \
@@ -1054,17 +1054,17 @@ python scripts/setup_secrets_manager.py \
 | Thing | Value |
 |-------|-------|
 | Frontend URL | `http://vcomm-poc-alb-14166368.us-east-1.elb.amazonaws.com` |
-| Application account | `095128162384` |
+| Application account | `610019588209` |
 | Data account (DynamoDB) | `610019588209` |
 | Application region | `us-east-1` |
 | Data region | `us-east-1` |
 | Secrets region | `us-east-1` |
-| Backend runtime | `arn:aws:bedrock-agentcore:us-east-1:095128162384:runtime/VcommPocBackendRuntime-MT7IeO8GKG` |
+| Backend runtime | `arn:aws:bedrock-agentcore:us-east-1:610019588209:runtime/VcommPocBackendRuntime-9c49ytHyZ5` |
 | ECS cluster | `vcomm-poc-cluster` |
 | ECS service | `vcomm-poc-frontend-service` |
-| Backend ECR | `095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend` |
-| Frontend ECR | `095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend` |
-| Analytics S3 bucket | `vcomm-poc-analytics-095128162384` |
+| Backend ECR | `610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend` |
+| Frontend ECR | `610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend` |
+| Analytics S3 bucket | `vcomm-poc-analytics-610019588209` |
 | Glue database | `vcomm_analytics` |
 | Athena workgroup | `vcomm-analytics` |
 | Cross-account role | `arn:aws:iam::610019588209:role/role-vcomm-dynamodb-cross-account-read` |

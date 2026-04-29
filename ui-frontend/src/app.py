@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 AGENTCORE_RUNTIME_ARN = os.getenv(
     "AGENTCORE_RUNTIME_ARN",
-    "arn:aws:bedrock-agentcore:us-east-1:095128162384:runtime/VcommPocBackendRuntime-MT7IeO8GKG",
+    "arn:aws:bedrock-agentcore:us-east-1:610019588209:runtime/VcommPocBackendRuntime-9c49ytHyZ5",
 )
 AWS_REGION = os.getenv("AWS_DEFAULT_REGION", "us-east-1")
 DEFAULT_TENANT = os.getenv("DEFAULT_TENANT_ID", "default")

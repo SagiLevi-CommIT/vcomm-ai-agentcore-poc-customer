@@ -55,7 +55,7 @@ log search tool).
 
 | Component | CloudWatch Log Group | Region | What you'll see |
 |-----------|----------------------|--------|-----------------|
-| **AgentCore Runtime (backend)** | `/aws/vendedlogs/bedrock-agentcore/runtime/APPLICATION_LOGS/VcommPocBackendRuntime-MT7IeO8GKG-*` | `us-east-1` | All Python `logger.*` calls from the backend container, plus uvicorn HTTP access logs. The single richest source. |
+| **AgentCore Runtime (backend)** | `/aws/vendedlogs/bedrock-agentcore/runtime/APPLICATION_LOGS/VcommPocBackendRuntime-9c49ytHyZ5-*` | `us-east-1` | All Python `logger.*` calls from the backend container, plus uvicorn HTTP access logs. The single richest source. |
 | **AgentCore Runtime (system)** | `/aws/vendedlogs/bedrock-agentcore/runtime/SYSTEM_LOGS/VcommPocBackendRuntime-...` | `us-east-1` | AgentCore platform messages: container starts/stops, image pulls, health checks. Read when the runtime won't start. |
 | **Streamlit UI + FastAPI** | `/ecs/vcomm-poc-frontend` | `us-east-1` | Every browser session, button click trace, AgentCore invocation request, and HTTP response from the UI side. |
 | **Athena query history** | (not a log group — see Athena Console → Recent queries) | `us-east-1` | Every SQL the agent ran, scan size, duration, error. |
@@ -92,7 +92,7 @@ After you've configured the AWS CLI (see CLIENT_GUIDE §5):
 ```bash
 # Tail backend in real time
 aws logs tail \
-  /aws/vendedlogs/bedrock-agentcore/runtime/APPLICATION_LOGS/VcommPocBackendRuntime-MT7IeO8GKG-DEFAULT \
+  /aws/vendedlogs/bedrock-agentcore/runtime/APPLICATION_LOGS/VcommPocBackendRuntime-9c49ytHyZ5-DEFAULT \
   --region us-east-1 --profile vcomm --follow
 
 # Tail frontend
@@ -105,7 +105,7 @@ aws logs tail /ecs/vcomm-poc-frontend \
 
 # Filter for a specific request id
 aws logs tail \
-  /aws/vendedlogs/bedrock-agentcore/runtime/APPLICATION_LOGS/VcommPocBackendRuntime-MT7IeO8GKG-DEFAULT \
+  /aws/vendedlogs/bedrock-agentcore/runtime/APPLICATION_LOGS/VcommPocBackendRuntime-9c49ytHyZ5-DEFAULT \
   --region us-east-1 --profile vcomm \
   --filter-pattern '"req-1735000000123"'
 ```
@@ -577,7 +577,7 @@ in [DEPLOYMENT.md:50](DEPLOYMENT.md:50)). For longer retention, run:
 
 ```bash
 aws logs put-retention-policy \
-    --log-group-name "/aws/vendedlogs/bedrock-agentcore/runtime/APPLICATION_LOGS/VcommPocBackendRuntime-MT7IeO8GKG-DEFAULT" \
+    --log-group-name "/aws/vendedlogs/bedrock-agentcore/runtime/APPLICATION_LOGS/VcommPocBackendRuntime-9c49ytHyZ5-DEFAULT" \
     --retention-in-days 90 \
     --region us-east-1 --profile vcomm
 ```
@@ -602,7 +602,7 @@ These exist outside CloudWatch and you'll occasionally need them:
 | Where | What | How to access |
 |-------|------|---------------|
 | **Athena Console → Recent queries** | Per-query SQL, scan size, error message, result preview | AWS Console → Athena → Query history; switch workgroup to `vcomm-analytics` |
-| **S3: `vcomm-poc-analytics-095128162384/athena-results/`** | Raw Athena result CSV files (one per query) | AWS Console → S3 |
+| **S3: `vcomm-poc-analytics-610019588209/athena-results/`** | Raw Athena result CSV files (one per query) | AWS Console → S3 |
 | **DynamoDB CloudWatch metrics** | Read/write capacity, throttles | CloudWatch → Metrics → DynamoDB → choose table |
 | **Bedrock model invocation logs** | The raw model conversation (if model invocation logging is enabled in the Bedrock console) | Bedrock → Settings → Model invocation logging. Currently NOT enabled by default. |
 | **CodeBuild build logs** | If using the CICD pipeline, every container build's logs | CodeBuild → Build history |
@@ -615,7 +615,7 @@ These exist outside CloudWatch and you'll occasionally need them:
 Pin this somewhere:
 
 ```
-Backend log group:  /aws/vendedlogs/bedrock-agentcore/runtime/APPLICATION_LOGS/VcommPocBackendRuntime-MT7IeO8GKG-DEFAULT
+Backend log group:  /aws/vendedlogs/bedrock-agentcore/runtime/APPLICATION_LOGS/VcommPocBackendRuntime-9c49ytHyZ5-DEFAULT
 Frontend log group: /ecs/vcomm-poc-frontend
 Region:             us-east-1
 

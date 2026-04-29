@@ -38,7 +38,7 @@ from botocore.exceptions import ClientError
 
 AGENTCORE_RUNTIME_ARN = os.getenv(
     "AGENTCORE_RUNTIME_ARN",
-    "arn:aws:bedrock-agentcore:us-east-1:095128162384:runtime/VcommPocBackendRuntime-MT7IeO8GKG",
+    "arn:aws:bedrock-agentcore:us-east-1:610019588209:runtime/VcommPocBackendRuntime-9c49ytHyZ5",
 )
 DEFAULT_TENANT_ID = "default"
 EVALUATOR_MODEL_ID = "us.anthropic.claude-opus-4-6-v1"

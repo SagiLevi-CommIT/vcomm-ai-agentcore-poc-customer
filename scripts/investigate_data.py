@@ -36,7 +36,6 @@ ATHENA_REGION = os.environ.get("ATHENA_REGION", "us-east-1")
 ATHENA_DATABASE = os.environ.get("ATHENA_DATABASE", "vcomm_analytics")
 ATHENA_WORKGROUP = os.environ.get("ATHENA_WORKGROUP", "vcomm-analytics")
 
-DATA_ACCOUNT_ROLE = "arn:aws:iam::610019588209:role/role-vcomm-dynamodb-cross-account-read"
 DATA_REGION = "us-east-1"
 
 DDB_TABLES = [
@@ -97,17 +96,7 @@ def _ts_to_date(ts: int) -> str | None:
 # ---------------------------------------------------------------------------
 
 def get_ddb_resource():
-    sts = boto3.client("sts")
-    creds = sts.assume_role(
-        RoleArn=DATA_ACCOUNT_ROLE, RoleSessionName="vcomm-investigate"
-    )["Credentials"]
-    session = boto3.Session(
-        aws_access_key_id=creds["AccessKeyId"],
-        aws_secret_access_key=creds["SecretAccessKey"],
-        aws_session_token=creds["SessionToken"],
-        region_name=DATA_REGION,
-    )
-    return session.resource("dynamodb")
+    return boto3.resource("dynamodb", region_name=DATA_REGION)
 
 
 def ddb_table_item_count(ddb, table_name: str) -> int:

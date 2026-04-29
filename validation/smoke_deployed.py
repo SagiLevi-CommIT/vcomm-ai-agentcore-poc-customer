@@ -28,10 +28,10 @@ def _print(msg: str) -> None:
     sys.stdout.buffer.flush()
 
 REGION = "us-east-1"
-PROFILE = "corp-ai-sandbox-devops"
+PROFILE = "vcomm-dev"
 RUNTIME_ARN = (
-    "arn:aws:bedrock-agentcore:us-east-1:095128162384:runtime/"
-    "VcommPocBackendRuntime-MT7IeO8GKG"
+    "arn:aws:bedrock-agentcore:us-east-1:610019588209:runtime/"
+    "VcommPocBackendRuntime-9c49ytHyZ5"
 )
 TENANT = "default"
 

@@ -38,7 +38,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-8s %(me
 logger = logging.getLogger("parquet")
 
 APP_REGION = "us-east-1"
-DEFAULT_BUCKET = "vcomm-poc-analytics-095128162384"
+DEFAULT_BUCKET = "vcomm-poc-analytics-610019588209"
 
 VIOLATION_TABLES = {
     "FC_Vehicle_red_light_agg": "red_light_violations",

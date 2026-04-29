@@ -1,4 +1,8 @@
-1. you are in vcomm-ai-poc folder, Delete all identifier files under to ai-poc folder and subfolders as well
+0. Wh
+1. 
+    1. you are in vcomm-ai-poc folder, Delete all identifier files under to ai-poc folder and subfolders as well
+    2. verify when moving to customer environmnet, there are no elements\services pointing to commit ai-poc account 095128162384 all services should be depoloyed in customer account !!
+    3. verify no working with credentials ! only with inline roles and policies !
 2. verify or Change all customer naming at all files to vcomm
 3. Region is N. Virginia (us-east-1) verify or change at all files 
 4. verify or Change the VPC CIDR to 10.145.16.0/20 and all the cidrs of the subnets accoring to it 
@@ -11,7 +15,19 @@ start with frontend, review the code, fix it, push to repo build and deploy from
 10. Run the codebuild of the frontend 
 11. Run the codebuild of the Agentcore backend and verify it was created and working  
 12. You need to update the frontend with the backend agentcore ARN that was created
-13. Verify full e2e testing including the cloudwatch logs
+13. Verify full e2e testing including the cloudwatch logs according to the readme of the application - create a test folder with test scripts
+14. There is a public domain existing called vcommapp.com
+    There is a certiciate with ID 22bf837d-fa35-4218-9393-9d899ad46406
+    need to move to work with https in the ALB.
+    Need to de the following:
+    create a hosted zone called vcommapp.com
+    use the certificate 22bf837d-fa35-4218-9393-9d899ad46406
+    attach the certificate to the ALB and verify the move routings in the ALB to https
+    create a record pointing to the ALB of the customer 
+    Create a redirect from http to https to route the traffic just through the https
+
+
+
 
 *** Important !! ***
 ONCE CONNECTED TO AWS,  DONT OPEN NEW TERMINALS AGAIN AND AGAIN !!

@@ -1,13 +1,13 @@
 """
-DynamoDB cross-account query tool for Vcomm fleet safety data.
+DynamoDB query tool for Vcomm fleet safety data.
 
-Assumes a cross-account role in account 610019588209 (us-east-1) to read
-FC_* DynamoDB tables containing vehicle safety event aggregations.
+Uses the IAM role attached to the runtime (task role / instance profile)
+to read FC_* DynamoDB tables. No STS role assumption — runtime and tables
+are in the same account (610019588209).
 """
 
 import os
 import json
-import time
 import logging
 from typing import Any, Dict, List, Optional
 from decimal import Decimal
@@ -18,13 +18,7 @@ from strands import tool
 
 logger = logging.getLogger("DynamoDBQueryTool")
 
-# Cross-account configuration
-CROSS_ACCOUNT_ROLE_ARN = os.environ.get(
-    "DYNAMODB_CROSS_ACCOUNT_ROLE_ARN",
-    "arn:aws:iam::610019588209:role/role-vcomm-dynamodb-cross-account-read"
-)
 DYNAMODB_REGION = os.environ.get("DYNAMODB_REGION", "us-east-1")
-ROLE_SESSION_NAME = "vcomm-agentcore-dynamodb"
 
 # Available tables
 AVAILABLE_TABLES = [
@@ -44,8 +38,7 @@ AVAILABLE_TABLES = [
     "FC_Harsh_braking_agg",
 ]
 
-# Cache for assumed-role DynamoDB resource
-_dynamodb_resource_cache: Dict[str, Any] = {}
+_dynamodb_resource = None
 
 
 class DecimalEncoder(json.JSONEncoder):
@@ -59,36 +52,12 @@ class DecimalEncoder(json.JSONEncoder):
 
 
 def _get_dynamodb_resource():
-    """Get a DynamoDB resource using cross-account role assumption."""
-    cache_key = "dynamodb"
-    cached = _dynamodb_resource_cache.get(cache_key)
-
-    # Reuse cached resource if credentials haven't expired (refresh every 50 min)
-    if cached and (time.time() - cached["timestamp"]) < 3000:
-        return cached["resource"]
-
-    logger.info(f"🔑 Assuming cross-account role: {CROSS_ACCOUNT_ROLE_ARN}")
-    sts_client = boto3.client("sts")
-    assumed = sts_client.assume_role(
-        RoleArn=CROSS_ACCOUNT_ROLE_ARN,
-        RoleSessionName=ROLE_SESSION_NAME,
-        DurationSeconds=3600,
-    )
-    creds = assumed["Credentials"]
-
-    session = boto3.Session(
-        aws_access_key_id=creds["AccessKeyId"],
-        aws_secret_access_key=creds["SecretAccessKey"],
-        aws_session_token=creds["SessionToken"],
-        region_name=DYNAMODB_REGION,
-    )
-    resource = session.resource("dynamodb")
-    _dynamodb_resource_cache[cache_key] = {
-        "resource": resource,
-        "timestamp": time.time(),
-    }
-    logger.info("✅ Cross-account DynamoDB resource obtained successfully")
-    return resource
+    """Get a DynamoDB resource using the attached IAM role."""
+    global _dynamodb_resource  # noqa: PLW0603
+    if _dynamodb_resource is None:
+        logger.info("Creating DynamoDB resource (region=%s)", DYNAMODB_REGION)
+        _dynamodb_resource = boto3.resource("dynamodb", region_name=DYNAMODB_REGION)
+    return _dynamodb_resource
 
 
 def _convert_item(item: dict) -> dict:

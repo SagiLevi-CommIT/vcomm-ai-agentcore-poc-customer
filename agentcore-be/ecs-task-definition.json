@@ -1,7 +1,7 @@
 {
   "family": "vcomm-poc-backend",
-  "taskRoleArn": "arn:aws:iam::095128162384:role/vcomm-poc-agentcore-role",
-  "executionRoleArn": "arn:aws:iam::095128162384:role/vcomm-poc-ecs-execution-role",
+  "taskRoleArn": "arn:aws:iam::610019588209:role/vcomm-poc-agentcore-role",
+  "executionRoleArn": "arn:aws:iam::610019588209:role/vcomm-poc-ecs-execution-role",
   "networkMode": "awsvpc",
   "requiresCompatibilities": ["FARGATE"],
   "cpu": "1024",
@@ -13,7 +13,7 @@
   "containerDefinitions": [
     {
       "name": "vcomm-backend",
-      "image": "095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:latest",
+      "image": "610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:latest",
       "essential": true,
       "portMappings": [
         {

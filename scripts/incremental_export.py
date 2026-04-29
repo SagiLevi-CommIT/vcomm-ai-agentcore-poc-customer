@@ -29,10 +29,9 @@ import boto3
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-8s %(message)s")
 logger = logging.getLogger("incremental")
 
-DATA_ACCOUNT_ROLE = "arn:aws:iam::610019588209:role/role-vcomm-dynamodb-cross-account-read"
 DATA_REGION = "us-east-1"
 APP_REGION = "us-east-1"
-DEFAULT_BUCKET = "vcomm-poc-analytics-095128162384"
+DEFAULT_BUCKET = "vcomm-poc-analytics-610019588209"
 
 ALL_TABLES = [
     "FC_Vehicle_red_light_agg",
@@ -64,17 +63,7 @@ class DecimalEncoder(json.JSONEncoder):
 
 
 def get_ddb_resource():
-    sts = boto3.client("sts")
-    creds = sts.assume_role(
-        RoleArn=DATA_ACCOUNT_ROLE, RoleSessionName="vcomm-incr-export"
-    )["Credentials"]
-    session = boto3.Session(
-        aws_access_key_id=creds["AccessKeyId"],
-        aws_secret_access_key=creds["SecretAccessKey"],
-        aws_session_token=creds["SessionToken"],
-        region_name=DATA_REGION,
-    )
-    return session.resource("dynamodb")
+    return boto3.resource("dynamodb", region_name=DATA_REGION)
 
 
 def load_manifest(s3, bucket: str) -> dict:

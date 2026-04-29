@@ -1,7 +1,7 @@
 # vcomm AI POC — Deployment Workplan
 
 **Customer:** vcomm  
-**Account:** 095128162384 (POC) | DynamoDB source: 610019588209  
+**Account:** 610019588209 (POC) | DynamoDB source: 610019588209  
 **Region:** us-east-1  
 **Repo:** codecommit::us-east-1://vcomm-ai-agentcore-poc  
 **Model:** `anthropic.claude-sonnet-4-20250514-v1:0`  
@@ -21,7 +21,7 @@
 
 ### Pre-checks
 - [ ] Verify no existing `vcomm-poc-vpc` stack in us-east-1
-- [ ] Confirm account credentials: `aws sts get-caller-identity` → expect `095128162384`
+- [ ] Confirm account credentials: `aws sts get-caller-identity` → expect `610019588209`
 
 ### Deploy
 ```bash
@@ -108,7 +108,7 @@ aws cloudformation wait stack-create-complete --stack-name vcomm-poc-app --regio
 - CodeBuild project: `vcomm-poc-backend-build`  
   Source: CodeCommit `vcomm-ai-agentcore-poc` → `agentcore-be/buildspec.yml`  
   Builds **ARM64** image, tags with `$CODEBUILD_BUILD_ID`, pushes to ECR
-- S3 artifacts bucket: `vcomm-poc-codebuild-artifacts-095128162384`
+- S3 artifacts bucket: `vcomm-poc-codebuild-artifacts-610019588209`
 
 ### Pre-checks
 - [ ] Verify `buildspec.yml` uses `$CODEBUILD_BUILD_ID` not `latest`
@@ -142,7 +142,7 @@ aws cloudformation wait stack-create-complete --stack-name vcomm-poc-cicd --regi
 
 ## Phase 4 — Secrets Manager Setup
 
-### Secrets to create in `095128162384` / `us-east-1`
+### Secrets to create in `610019588209` / `us-east-1`
 
 | Secret Name | Content |
 |---|---|
@@ -177,7 +177,7 @@ python scripts/setup_secrets_manager.py --input-dir scripts/output --region us-e
 ## Phase 5 — DynamoDB Cross-Account Access
 
 **Source account:** 610019588209 (DynamoDB tables)  
-**POC account:** 095128162384 (AgentCore runtime)
+**POC account:** 610019588209 (AgentCore runtime)
 
 ### 14 DynamoDB Tables (us-east-1, account 610019588209)
 ```
@@ -197,10 +197,10 @@ FC_Harsh_braking_agg
 
 **In account 610019588209 (source):**
 - [ ] Create IAM role `vcomm-poc-dynamodb-cross-account-role`  
-  Trust: `sts:AssumeRole` from `arn:aws:iam::095128162384:root`  
+  Trust: `sts:AssumeRole` from `arn:aws:iam::610019588209:root`  
   Policy: `dynamodb:GetItem`, `dynamodb:Query`, `dynamodb:Scan`, `dynamodb:BatchGetItem` on all 14 FC_* tables
 
-**In account 095128162384 (POC):**
+**In account 610019588209 (POC):**
 - [ ] Verify AgentCore execution role has `sts:AssumeRole` on the cross-account role ARN
 - [ ] Update `vcomm/app-config` secret with `cross_account_role_arn`
 
@@ -285,7 +285,7 @@ aws logs tail /aws/codebuild/vcomm-poc-backend-build --follow --region us-east-1
 1. **Bedrock Console** → AgentCore → Runtimes → **Create Runtime**
 2. Settings:
    - Name: `vcomm-poc-agentcore-runtime`
-   - Container image: `095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:<build_id>`
+   - Container image: `610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:<build_id>`
    - Execution role: ARN from app-stack output `AgentCoreExecutionRoleArn`
    - Architecture: **ARM64**
    - Ports: 8080 (main), 8000 (health)

@@ -21,7 +21,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-8s %(me
 logger = logging.getLogger("setup-athena")
 
 APP_REGION = "us-east-1"
-BUCKET = "vcomm-poc-analytics-095128162384"
+BUCKET = "vcomm-poc-analytics-610019588209"
 GLUE_DB = "vcomm_analytics"
 ATHENA_WORKGROUP = "vcomm-analytics"
 RESULTS_PREFIX = "athena-results"

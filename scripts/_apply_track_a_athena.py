@@ -22,7 +22,7 @@ log = logging.getLogger("apply-track-a")
 REGION = "us-east-1"
 GLUE_DB = "vcomm_analytics"
 WORKGROUP = "vcomm-analytics"
-BUCKET = "vcomm-poc-analytics-095128162384"
+BUCKET = "vcomm-poc-analytics-610019588209"
 
 DRIVE_AGG_COLUMNS = [
     {"Name": "ts", "Type": "bigint"},

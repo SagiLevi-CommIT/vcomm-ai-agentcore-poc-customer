@@ -104,7 +104,7 @@ Exported DynamoDB tables to S3, created Glue catalog, and rewrote fleet tools to
 
 | Component | Details |
 |-----------|---------|
-| S3 Bucket | `vcomm-poc-analytics-095128162384` (us-east-1) |
+| S3 Bucket | `vcomm-poc-analytics-610019588209` (us-east-1) |
 | Glue Database | `vcomm_analytics` -- 13 violation tables + drive_agg + `all_violations` view |
 | Athena Workgroup | `vcomm-analytics` |
 | Violation Data | 44,571 items exported as NDJSON, ~15 MB total |
@@ -133,8 +133,8 @@ Exported DynamoDB tables to S3, created Glue catalog, and rewrote fleet tools to
 | Secrets Manager (us-east-1) | Done | `vcomm/app-config`, `vcomm/playbook`, `vcomm/prompts` (with temporal boundaries) |
 | IAM policy | Done | SecretsManagerAccess + AthenaAnalytics (Athena, Glue, S3) |
 | Docker build + ECR push | Done | ARM64 image `vcomm-v5-athena-20260330-025007` pushed to `vcomm-backend` ECR repo |
-| AgentCore Runtime update | Done | `VcommPocBackendRuntime-MT7IeO8GKG` v12, status=READY |
-| Runtime ARN | `arn:aws:bedrock-agentcore:us-east-1:095128162384:runtime/VcommPocBackendRuntime-MT7IeO8GKG` |
+| AgentCore Runtime update | Done | `VcommPocBackendRuntime-9c49ytHyZ5` v12, status=READY |
+| Runtime ARN | `arn:aws:bedrock-agentcore:us-east-1:610019588209:runtime/VcommPocBackendRuntime-9c49ytHyZ5` |
 | Smoke test | Passed | Fleet ranking query completes in ~34s (was timeout), all 44,571 violations counted |
 
 ## Validation Results v3 (Athena-powered, 34 evaluations)
@@ -488,7 +488,7 @@ Added in v11: `get_severity_weights`, `get_driver_time_profile`,
 | Integrity suite — new offline tests | `test_driver_names_coverage` (YAML + Athena), `test_severity_weights_coverage` (YAML + Athena), `test_recommendations_guard_regex` (pure Python), `test_hebrew_rtl_sanitizer` (bleach), `test_multidim_anomaly_z_stable`, `test_silent_insights_shape`, `test_location_rendering_city_only` |
 | Validation harness (LLM-judge) | 8 new probe questions added (driver_identity, severity_weights, hebrew_rtl, recommendations_scope, time_breakdown, location_city_only, silent_insights, mixed_language) |
 
-### v11 — Deployed Values (2026-04-20 us-east-1, account 095128162384)
+### v11 — Deployed Values (2026-04-20 us-east-1, account 610019588209)
 
 | Item | Value |
 |------|-------|
@@ -497,10 +497,10 @@ Added in v11: `get_severity_weights`, `get_driver_time_profile`,
 | `vcomm/app-config` AWSCURRENT | `9ac2f290-d220-4486-bddb-a452ea43d6a6` (prev `d6f8fe69-e75c-4c91-9155-97ed3e830e62`) |
 | `vcomm/playbook` AWSCURRENT | `62b2a462-9c48-4d88-b609-b3a14957ab26` (prev `5b0fe698-6190-4cd9-9086-6283e9cd5823`) |
 | `vcomm/prompts` AWSCURRENT | `7122b5d1-d2cd-408f-91a1-6217afd69891` (prev `8fd96ef8-54c4-48d3-99a9-feb3bcbe42ed`) |
-| Backend image (runtime) | `095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:v11-final-cityfix-20260420-030507` (sha256:acf3824a) |
+| Backend image (runtime) | `610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:v11-final-cityfix-20260420-030507` (sha256:acf3824a) |
 | Backend intermediate images | `v11-final-20260420-021236` (v25, sha256:2c1f118c), `v11-final-guardfix-20260420-024553` (v26, sha256:14ac6721) |
-| AgentCore Runtime | `VcommPocBackendRuntime-MT7IeO8GKG` version **27**, status `READY`, network `PUBLIC` |
-| UI image | `095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:v11-final-20260420-021236` (sha256:75371e7c) |
+| AgentCore Runtime | `VcommPocBackendRuntime-9c49ytHyZ5` version **27**, status `READY`, network `PUBLIC` |
+| UI image | `610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:v11-final-20260420-021236` (sha256:75371e7c) |
 | ECS cluster / service | `vcomm-poc-cluster` / `vcomm-poc-frontend-service` |
 | ECS task definition | `vcomm-poc-frontend:9` (rollout COMPLETED 2026-04-20 02:39 UTC) |
 

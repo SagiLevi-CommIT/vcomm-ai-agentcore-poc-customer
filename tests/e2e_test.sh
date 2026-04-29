@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-ALB="${1:-http://vcomm-poc-alb-741515300.us-east-1.elb.amazonaws.com}"
+ALB="${1:-https://vcommapp.com}"
 REGION="us-east-1"
 PASS=0; FAIL=0
 # AgentCore runtimeSessionId requires min 33 chars
@@ -30,6 +30,14 @@ check() {
 echo ""
 info "ALB: $ALB"
 echo "=================================================="
+
+# 0. HTTP → HTTPS redirect
+info "TEST 0: HTTP redirects to HTTPS (ALB port 80 → 301)"
+HTTP_BASE=$(echo "$ALB" | sed 's|^https://|http://|')
+R=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 -L "$HTTP_BASE/health")
+R_REDIR=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 --no-location "$HTTP_BASE/health")
+check "HTTP 301 redirect present" "$R_REDIR" "301"
+check "After redirect reaches HTTPS health" "$R" "200"
 
 # 1. Frontend root
 info "TEST 1: Frontend root /"

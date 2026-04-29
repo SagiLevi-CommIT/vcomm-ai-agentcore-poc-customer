@@ -34,10 +34,9 @@ import boto3
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-8s %(message)s")
 logger = logging.getLogger("export")
 
-DATA_ACCOUNT_ROLE = "arn:aws:iam::610019588209:role/role-vcomm-dynamodb-cross-account-read"
 DATA_REGION = "us-east-1"
 APP_REGION = "us-east-1"
-DEFAULT_BUCKET = "vcomm-poc-analytics-095128162384"
+DEFAULT_BUCKET = "vcomm-poc-analytics-610019588209"
 
 VIOLATION_TABLES = [
     "FC_Vehicle_red_light_agg",
@@ -67,17 +66,7 @@ class DecimalEncoder(json.JSONEncoder):
 
 
 def get_ddb_resource():
-    sts = boto3.client("sts")
-    creds = sts.assume_role(
-        RoleArn=DATA_ACCOUNT_ROLE, RoleSessionName="vcomm-export"
-    )["Credentials"]
-    session = boto3.Session(
-        aws_access_key_id=creds["AccessKeyId"],
-        aws_secret_access_key=creds["SecretAccessKey"],
-        aws_session_token=creds["SessionToken"],
-        region_name=DATA_REGION,
-    )
-    return session.resource("dynamodb")
+    return boto3.resource("dynamodb", region_name=DATA_REGION)
 
 
 def get_s3_client():
@@ -264,38 +253,14 @@ def export_drive_agg_chunked(
 _print_lock = threading.Lock()
 
 
-_CRED_REFRESH_SECONDS = 2700  # refresh STS creds every 45 min (session is 60 min)
-
-
 class _RefreshableDDB:
-    """DynamoDB resource wrapper that refreshes STS credentials automatically."""
+    """DynamoDB resource wrapper using the attached IAM role."""
 
     def __init__(self, segment_id: int):
         self._segment_id = segment_id
-        self._resource = None
-        self._refreshed_at = 0.0
-        self._refresh()
-
-    def _refresh(self):
-        sts = boto3.client("sts")
-        creds = sts.assume_role(
-            RoleArn=DATA_ACCOUNT_ROLE,
-            RoleSessionName=f"vcomm-par-{self._segment_id}",
-        )["Credentials"]
-        session = boto3.Session(
-            aws_access_key_id=creds["AccessKeyId"],
-            aws_secret_access_key=creds["SecretAccessKey"],
-            aws_session_token=creds["SessionToken"],
-            region_name=DATA_REGION,
-        )
-        self._resource = session.resource("dynamodb")
-        self._refreshed_at = time.time()
+        self._resource = boto3.resource("dynamodb", region_name=DATA_REGION)
 
     def table(self):
-        if time.time() - self._refreshed_at > _CRED_REFRESH_SECONDS:
-            with _print_lock:
-                logger.info("  [seg %02d] Refreshing STS credentials", self._segment_id)
-            self._refresh()
         return self._resource.Table(DRIVE_AGG_TABLE)
 
 

@@ -1,9 +1,9 @@
-"""DynamoDB cross-account access layer for VCOMM fleet safety data.
+"""DynamoDB access layer for VCOMM fleet safety data.
 
 Provides low-level query/scan operations against FC_* tables in
-account 610019588209 (us-east-1) via STS role assumption. This module
-is the data access layer only -- no tool decorators. MCP tools in
-``vcomm.mcp_server.server`` call these functions.
+account 610019588209 (us-east-1). Uses the task/execution role attached
+to the runtime directly — no STS role assumption required since the
+runtime and DynamoDB tables are in the same account.
 
 All query and scan functions paginate to completion by default so that
 analytical results are based on the FULL dataset.
@@ -14,7 +14,6 @@ from __future__ import annotations
 import json
 import logging
 import os
-import time
 from decimal import Decimal
 from typing import Any
 
@@ -22,12 +21,7 @@ import boto3
 
 logger = logging.getLogger("vcomm.db")
 
-CROSS_ACCOUNT_ROLE_ARN = os.environ.get(
-    "DYNAMODB_CROSS_ACCOUNT_ROLE_ARN",
-    "arn:aws:iam::610019588209:role/role-vcomm-dynamodb-cross-account-read",
-)
 DYNAMODB_REGION = os.environ.get("DYNAMODB_REGION", "us-east-1")
-ROLE_SESSION_NAME = "vcomm-agentcore-dynamodb"
 
 AVAILABLE_TABLES = [
     "FC_Vehicle_red_light_agg",
@@ -48,7 +42,9 @@ AVAILABLE_TABLES = [
 
 _PAGE_SIZE = 5000
 
-_resource_cache: dict[str, Any] = {}
+# Module-level singletons — boto3 clients are thread-safe and reusable
+_dynamodb_resource = None
+_dynamodb_client = None
 
 
 class DecimalEncoder(json.JSONEncoder):
@@ -61,65 +57,21 @@ class DecimalEncoder(json.JSONEncoder):
 
 
 def get_dynamodb_resource():
-    """Get a DynamoDB resource using cross-account role assumption.
-
-    Credentials are cached for 50 minutes (role session lasts 60 min).
-    """
-    cached = _resource_cache.get("dynamodb")
-    if cached and (time.time() - cached["timestamp"]) < 3000:
-        return cached["resource"]
-
-    logger.info("Assuming cross-account role: %s", CROSS_ACCOUNT_ROLE_ARN)
-    sts_client = boto3.client("sts")
-    assumed = sts_client.assume_role(
-        RoleArn=CROSS_ACCOUNT_ROLE_ARN,
-        RoleSessionName=ROLE_SESSION_NAME,
-        DurationSeconds=3600,
-    )
-    creds = assumed["Credentials"]
-
-    session = boto3.Session(
-        aws_access_key_id=creds["AccessKeyId"],
-        aws_secret_access_key=creds["SecretAccessKey"],
-        aws_session_token=creds["SessionToken"],
-        region_name=DYNAMODB_REGION,
-    )
-    resource = session.resource("dynamodb")
-    _resource_cache["dynamodb"] = {
-        "resource": resource,
-        "timestamp": time.time(),
-    }
-    logger.info("Cross-account DynamoDB resource obtained successfully")
-    return resource
+    """Get a DynamoDB resource using the attached IAM role (task/instance profile)."""
+    global _dynamodb_resource  # noqa: PLW0603
+    if _dynamodb_resource is None:
+        logger.info("Creating DynamoDB resource (region=%s)", DYNAMODB_REGION)
+        _dynamodb_resource = boto3.resource("dynamodb", region_name=DYNAMODB_REGION)
+    return _dynamodb_resource
 
 
 def get_dynamodb_client():
-    """Get a low-level DynamoDB client (for DescribeTable etc.)."""
-    cached = _resource_cache.get("client")
-    if cached and (time.time() - cached["timestamp"]) < 3000:
-        return cached["client"]
-
-    logger.info("Creating DynamoDB client via cross-account role")
-    sts_client = boto3.client("sts")
-    assumed = sts_client.assume_role(
-        RoleArn=CROSS_ACCOUNT_ROLE_ARN,
-        RoleSessionName=ROLE_SESSION_NAME,
-        DurationSeconds=3600,
-    )
-    creds = assumed["Credentials"]
-
-    client = boto3.client(
-        "dynamodb",
-        aws_access_key_id=creds["AccessKeyId"],
-        aws_secret_access_key=creds["SecretAccessKey"],
-        aws_session_token=creds["SessionToken"],
-        region_name=DYNAMODB_REGION,
-    )
-    _resource_cache["client"] = {
-        "client": client,
-        "timestamp": time.time(),
-    }
-    return client
+    """Get a low-level DynamoDB client using the attached IAM role."""
+    global _dynamodb_client  # noqa: PLW0603
+    if _dynamodb_client is None:
+        logger.info("Creating DynamoDB client (region=%s)", DYNAMODB_REGION)
+        _dynamodb_client = boto3.client("dynamodb", region_name=DYNAMODB_REGION)
+    return _dynamodb_client
 
 
 def convert_item(item: dict) -> dict:

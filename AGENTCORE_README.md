@@ -61,22 +61,22 @@ The runtime must be configured in AWS Console with:
 ```bash
 cd agentcore-backend
 docker build --platform linux/arm64 -t vcomm-agentcore-backend:arm64 .
-docker tag vcomm-agentcore-backend:arm64 095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:arm64
-docker push 095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:arm64
+docker tag vcomm-agentcore-backend:arm64 610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:arm64
+docker push 610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:arm64
 ```
 
 ### 2. Update AgentCore Runtime in AWS Console
 - Go to Bedrock → AgentCore Runtimes
 - Select your runtime
-- Update container image to: `095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:arm64`
+- Update container image to: `610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-backend:arm64`
 - Save and wait for "Active" status
 
 ### 3. Build and Push Frontend
 ```bash
 cd agentcore-frontend
 docker build -t vcomm-agentcore-frontend:latest .
-docker tag vcomm-agentcore-frontend:latest 095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:latest
-docker push 095128162384.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:latest
+docker tag vcomm-agentcore-frontend:latest 610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:latest
+docker push 610019588209.dkr.ecr.us-east-1.amazonaws.com/vcomm-frontend:latest
 ```
 
 ### 4. Update ECS Service
@@ -126,5 +126,5 @@ aws logs tail /ecs/vcomm-poc-frontend --region us-east-1 --follow
 
 ### Frontend (ECS)
 - `AWS_REGION`: us-east-1
-- `AGENT_RUNTIME_ARN`: arn:aws:bedrock-agentcore:us-east-1:095128162384:runtime/lakePocAgentcoreRuntime-stgmRv9E5Y
+- `AGENT_RUNTIME_ARN`: arn:aws:bedrock-agentcore:us-east-1:610019588209:runtime/lakePocAgentcoreRuntime-stgmRv9E5Y
 - `QUALIFIER`: DEFAULT
