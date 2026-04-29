@@ -381,6 +381,9 @@ Resources:
       Subnets:
         - Fn::ImportValue: !Sub '${ProjectName}-${Environment}-public-subnet-1'
         - Fn::ImportValue: !Sub '${ProjectName}-${Environment}-public-subnet-2'
+      LoadBalancerAttributes:
+        - Key: idle_timeout.timeout_seconds
+          Value: '300'
       Tags:
         - Key: Name
           Value: !Sub '${ProjectName}-${Environment}-alb'
